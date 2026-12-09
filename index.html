@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NormAI v2.5 — Архитектурный контроль норм РК</title>
+  <title>NormAI v2.6 — Архитектурный контроль норм РК</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,71 +147,8 @@
 </head>
 <body class="min-h-screen antialiased overflow-x-hidden">
 
-  <!-- AUTH SCREEN -->
-  <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0c0e]/95 backdrop-blur-md">
-    <div class="window-pop w-full max-w-md panel rounded-2xl p-7 shadow-2xl">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-mono font-bold text-base" style="background: var(--accent-soft); color: #f59e62; border: 1px solid rgba(224,122,56,0.35);">
-            N
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-lg tracking-tight text-white">NormAI</span>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">v2.5</span>
-            </div>
-            <p class="text-xs text-stone-400">ArchiCore • АЖиОЗ 25-4 • ҚР ЕЖ / ҚН РК</p>
-          </div>
-        </div>
-        <select id="authLangSelect" onchange="changeLanguage(this.value)" class="pressable bg-[#181b20] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-stone-200 focus:outline-none focus:border-[#e07a38]">
-          <option value="ru">RU</option>
-          <option value="kk">KZ</option>
-          <option value="en">EN</option>
-        </select>
-      </div>
-
-      <h1 data-i18n="auth_title" class="text-xl font-bold text-white mb-1">Защищённый вход в систему</h1>
-      <p data-i18n="auth_sub" class="text-xs text-stone-400 mb-5 leading-relaxed">
-        Доступ защищён сессионной проверкой, анти-спам лимитом, анти-инъекцией и сегментным фильтром оффтопа.
-      </p>
-
-      <form onsubmit="handleLogin(event)" class="space-y-3.5">
-        <div>
-          <label data-i18n="auth_login_lbl" class="block text-xs font-medium text-stone-300 mb-1">Логин / Login</label>
-          <input id="loginInput" type="text" value="admin" required autocomplete="username"
-            class="w-full rounded-xl bg-[#181b20] border border-white/10 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-[#e07a38] transition" />
-        </div>
-        <div>
-          <label data-i18n="auth_pass_lbl" class="block text-xs font-medium text-stone-300 mb-1">Пароль / Password</label>
-          <input id="passInput" type="password" value="archicore2026" required autocomplete="current-password"
-            class="w-full rounded-xl bg-[#181b20] border border-white/10 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-[#e07a38] transition" />
-        </div>
-        <p id="authError" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-500/30 rounded-lg px-3 py-2"></p>
-
-        <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
-          <button type="submit" data-i18n="auth_btn"
-            class="pressable accent-btn flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm cursor-pointer">
-            Войти в кабинет
-          </button>
-          <button type="button" onclick="quickDemoLogin()" data-i18n="auth_demo"
-            class="pressable py-2.5 px-3.5 rounded-xl bg-[#181b20] hover:bg-[#20242b] text-stone-200 font-medium text-xs border border-white/10 cursor-pointer">
-            Демо-вход (1 клик)
-          </button>
-        </div>
-      </form>
-
-      <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-stone-400 font-mono">
-        <span>admin / archicore2026</span>
-        <span class="inline-flex items-center gap-1.5 text-[#f59e62]">
-          <span class="dot-pulse w-1.5 h-1.5 rounded-full bg-[#e07a38]"></span>
-          24h Sync Ready
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN APPLICATION -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col">
+  <!-- MAIN APPLICATION (OPEN ACCESS) -->
+  <div id="appShell" class="min-h-screen flex flex-col">
     <!-- Top 24h Sync Strip -->
     <div class="no-print bg-[#101216] border-b border-white/10 px-4 py-2 text-xs">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -247,7 +184,8 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-base tracking-tight text-white">NormAI</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-stone-300 border border-white/10">v2.5</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-stone-300 border border-white/10">v2.6</span>
+              <span data-i18n="open_badge" class="hidden md:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">OPEN ACCESS</span>
             </div>
             <p data-i18n="brand_sub" class="text-[11px] text-stone-400">Контроль ҚР ЕЖ / ҚН РК • ArchiCore</p>
           </div>
@@ -283,9 +221,6 @@
           <button onclick="openApiModal()" class="pressable px-2.5 py-1.5 rounded-lg bg-[#181b20] hover:bg-[#22262e] text-xs font-mono text-[#f59e62] border border-white/10 cursor-pointer">
             🔑 API
           </button>
-          <button onclick="logout()" data-i18n="btn_logout" class="pressable px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs border border-rose-500/25 cursor-pointer">
-            Выход
-          </button>
         </div>
       </div>
     </header>
@@ -298,13 +233,13 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="space-y-2 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono" style="background: var(--accent-soft); color: #f59e62; border: 1px solid rgba(224,122,56,0.3);">
-                <span data-i18n="hero_badge">Архитектурный интеллект • Обновление каждые 24 часа</span>
+                <span data-i18n="hero_badge">Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа</span>
               </div>
               <h1 data-i18n="hero_title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                 Проверка проектов на соответствие нормам РК — быстро и точно
               </h1>
               <p data-i18n="hero_sub" class="text-sm text-stone-300 leading-relaxed">
-                NormAI v2.5 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.
+                NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.
               </p>
             </div>
             <div class="flex flex-wrap gap-2.5">
@@ -352,7 +287,7 @@
             <div data-i18n="kpi3_title" class="text-xs text-stone-400 mb-1">Выполнено проверок</div>
             <div class="flex items-baseline justify-between">
               <span id="kpiChecksCount" class="text-2xl font-extrabold font-mono text-white">0</span>
-              <span data-i18n="kpi3_badge" class="text-xs font-mono text-stone-300">Сессия активна</span>
+              <span data-i18n="kpi3_badge" class="text-xs font-mono text-emerald-400">Открытый доступ</span>
             </div>
             <p data-i18n="kpi3_sub" class="text-[11px] text-stone-400 mt-1">Сохраняются в историю</p>
           </div>
@@ -372,7 +307,7 @@
           <div class="lg:col-span-2 panel panel-interactive rounded-2xl p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.5</h2>
+                <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.6</h2>
                 <p data-i18n="chart_sub" class="text-xs text-stone-400">Полнота базы нормативов, правил и механизмов защиты</p>
               </div>
               <span class="text-xs font-mono px-2.5 py-1 rounded bg-[#181b20] text-stone-300 border border-white/10">Chart.js</span>
@@ -402,7 +337,7 @@
               </div>
             </div>
             <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-stone-400 font-mono">
-              Minimal Architecture • GitHub Pages
+              Open Demo • GitHub Pages
             </div>
           </div>
         </div>
@@ -505,7 +440,7 @@
 
           <div id="chatMessages" class="h-96 overflow-y-auto space-y-3 pr-1">
             <div class="window-pop p-3.5 rounded-xl bg-[#181b20] border border-white/10 text-xs text-stone-200 max-w-2xl">
-              <div class="font-mono text-[11px] text-[#f59e62] mb-1">NormAI Assistant v2.5 • Segment Guardrail Ready</div>
+              <div class="font-mono text-[11px] text-[#f59e62] mb-1">NormAI Assistant v2.6 • Segment Guardrail Ready</div>
               <span data-i18n="chat_welcome">Привет! Я проверяю запросы по строительным нормам РК (ҚНжЕ / ҚР ЕЖ / ҚН РК / СНиП / СП). Если в длинном сообщении попадётся кусок не по теме — я прямо выделю этот фрагмент и укажу, что он не соответствует тематике NormAI.</span>
             </div>
           </div>
@@ -627,7 +562,7 @@
         </div>
 
         <div class="panel panel-interactive rounded-2xl p-5">
-          <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer v2.5)</h3>
+          <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты и режимов доступа (v2.6)</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10">
               <div data-i18n="sec1_t" class="font-semibold text-[#f59e62] mb-1">1. Санитизация ввода (Anti-XSS)</div>
@@ -638,8 +573,8 @@
               <p data-i18n="sec2_s" class="text-stone-400">Разбивает текст на фрагменты, находит некорректные вставки внутри длинного запроса и блокирует prompt-injection.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10">
-              <div data-i18n="sec3_t" class="font-semibold text-white mb-1">3. Rate Limiting и сессионный доступ</div>
-              <p data-i18n="sec3_s" class="text-stone-400">Ограничение частоты запросов от флуда и авторизация с хранением ключа только в активной сессии браузера.</p>
+              <div data-i18n="sec3_t" class="font-semibold text-white mb-1">3. Rate Limiting и открытый режим</div>
+              <p data-i18n="sec3_s" class="text-stone-400">Открытый доступ без барьеров для проверяющих + анти-флуд лимит и хранение опционального ключа только в сессии.</p>
             </div>
           </div>
         </div>
@@ -648,7 +583,7 @@
     </main>
 
     <footer class="no-print border-t border-white/10 py-4 px-4 text-center text-xs text-stone-500">
-      NormAI v2.5 • ArchiCore (АЖиОЗ 25-4) • Minimalist Architecture
+      NormAI v2.6 • ArchiCore (АЖиОЗ 25-4) • Open Access
     </footer>
   </div>
 
@@ -732,12 +667,7 @@
 
     const I18N = {
       ru: {
-        auth_title: 'Защищённый вход в систему',
-        auth_sub: 'Доступ защищён сессионной проверкой, анти-спам лимитом, анти-инъекцией и сегментным фильтром оффтопа.',
-        auth_login_lbl: 'Логин / Login',
-        auth_pass_lbl: 'Пароль / Password',
-        auth_btn: 'Войти в кабинет',
-        auth_demo: 'Демо-вход (1 клик)',
+        open_badge: 'OPEN ACCESS',
         sync_updated: 'База норм РК обновлена:',
         sync_next: 'След. обновление через:',
         sync_btn: '↻ Синхронизировать сейчас',
@@ -748,10 +678,9 @@
         nav_calc: '🧮 Расчёты и чек-лист',
         nav_norms: '📚 База (24h)',
         nav_history: '📁 История и защита',
-        btn_logout: 'Выход',
-        hero_badge: 'Архитектурный интеллект • Обновление каждые 24 часа',
+        hero_badge: 'Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа',
         hero_title: 'Проверка проектов на соответствие нормам РК — быстро и точно',
-        hero_sub: 'NormAI v2.5 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.',
+        hero_sub: 'NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.',
         hero_cta1: 'Запустить проверку →',
         hero_cta2: 'Калькуляторы и чек-лист',
         daily_tag: 'СУТОЧНОЕ ОБНОВЛЕНИЕ (24h)',
@@ -759,11 +688,11 @@
         kpi2_title: 'Правил и калькуляторов',
         kpi2_sub: 'Инсоляция, пожары, МГН, парковки',
         kpi3_title: 'Выполнено проверок',
-        kpi3_badge: 'Сессия активна',
+        kpi3_badge: 'Открытый доступ',
         kpi3_sub: 'Сохраняются в историю',
         kpi4_title: 'Режим защиты и ИИ',
         kpi4_sub: 'Проверка по предложениям',
-        chart_title: 'Сравнение версий NormAI v1 vs v2.5',
+        chart_title: 'Сравнение версий NormAI v1 vs v2.6',
         chart_sub: 'Полнота базы нормативов, правил и механизмов защиты',
         presets_title: 'Быстрые сценарии',
         presets_sub: 'Кликни, чтобы открыть окно проверки',
@@ -816,25 +745,20 @@
         hist_title: 'История проверок проекта',
         hist_sub: 'Локальный журнал сессии с возможностью очистки',
         hist_clear: 'Очистить историю',
-        sec_title: 'Реализованные механизмы защиты (Security Layer v2.5)',
+        sec_title: 'Реализованные механизмы защиты и режимов доступа (v2.6)',
         sec1_t: '1. Санитизация ввода (Anti-XSS)',
         sec1_s: 'Все строки экранируются перед рендерингом, блокируя внедрение вредоносных HTML/JS-скриптов.',
         sec2_t: '2. Segment Guardrail и Anti-Injection',
         sec2_s: 'Разбивает текст на фрагменты, находит некорректные вставки внутри длинного запроса и блокирует prompt-injection.',
-        sec3_t: '3. Rate Limiting и сессионный доступ',
-        sec3_s: 'Ограничение частоты запросов от флуда и авторизация с хранением ключа только в активной сессии браузера.',
+        sec3_t: '3. Rate Limiting и открытый режим',
+        sec3_s: 'Открытый доступ без барьеров для проверяющих + анти-флуд лимит и хранение опционального ключа только в сессии.',
         api_title: 'Настройка Gemini API (опционально)',
         api_sub: 'Сайт полноценно работает в локальном режиме без ключа. Если вставить ключ Gemini API, чат будет дополнительно обращаться к облачной модели.',
         api_del: 'Удалить ключ',
         api_save: 'Сохранить'
       },
       kk: {
-        auth_title: 'Жүйеге қорғалған кіру',
-        auth_sub: 'Қолжетімділік сессиялық тексерумен, спамға қарсы лимитпен, анти-инъекциямен және оффтоп сүзгісімен қорғалған.',
-        auth_login_lbl: 'Логин / Login',
-        auth_pass_lbl: 'Құпиясөз / Password',
-        auth_btn: 'Кабинетке кіру',
-        auth_demo: 'Демо-кіру (1 басу)',
+        open_badge: 'АШЫҚ ҚОЛЖЕТІМДІЛІК',
         sync_updated: 'ҚР нормалар базасы жаңартылды:',
         sync_next: 'Келесі жаңартуға дейін:',
         sync_btn: '↻ Қазір синхрондау',
@@ -845,10 +769,9 @@
         nav_calc: '🧮 Есептеулер және чек-лист',
         nav_norms: '📚 База (24с)',
         nav_history: '📁 Тарих және қорғаныс',
-        btn_logout: 'Шығу',
-        hero_badge: 'Сәулеттік интеллект • Әр 24 сағат сайын жаңарту',
+        hero_badge: 'Сәулеттік интеллект • Ашық қолжетімділік • Әр 24 сағат сайын жаңарту',
         hero_title: 'Жобаларды ҚР құрылыс нормаларына сәйкестігін тексеру — жылдам әрі дәл',
-        hero_sub: 'NormAI v2.5 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды ҚР нормалары бойынша тексереді, әр 24 сағат сайын жаңарады.',
+        hero_sub: 'NormAI v2.6 логин мен құпиясөзсіз ашық режимде жұмыс істейді: ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды тексереді және әр 24 сағат сайын жаңарады.',
         hero_cta1: 'Тексеруді бастау →',
         hero_cta2: 'Калькуляторлар мен чек-лист',
         daily_tag: 'ТӘУЛІКТІК ЖАҢАРТУ (24h)',
@@ -856,11 +779,11 @@
         kpi2_title: 'Ережелер мен калькуляторлар',
         kpi2_sub: 'Инсоляция, өрт, МГН, тұрақтар',
         kpi3_title: 'Орындалған тексерулер',
-        kpi3_badge: 'Сессия белсенді',
+        kpi3_badge: 'Ашық қолжетімділік',
         kpi3_sub: 'Тарихта сақталады',
         kpi4_title: 'Қорғаныс және ЖИ режимі',
         kpi4_sub: 'Сөйлем бойынша сүзгілеу',
-        chart_title: 'NormAI v1 және v2.5 нұсқаларын салыстыру',
+        chart_title: 'NormAI v1 және v2.6 нұсқаларын салыстыру',
         chart_sub: 'Нормативтер базасының, ережелер мен қорғаныс тетіктерінің толықтығы',
         presets_title: 'Жылдам сценарийлер',
         presets_sub: 'Инспектор терезесін ашу үшін басыңыз',
@@ -913,25 +836,20 @@
         hist_title: 'Жобаны тексеру тарихы',
         hist_sub: 'Тазалау мүмкіндігі бар сессияның жергілікті журналы',
         hist_clear: 'Тарихты тазалау',
-        sec_title: 'Іске асырылған қорғаныс тетіктері (Security Layer v2.5)',
+        sec_title: 'Іске асырылған қорғаныс тетіктері және қолжетімділік режимдері (v2.6)',
         sec1_t: '1. Енгізуді санитизациялау (Anti-XSS)',
         sec1_s: 'Барлық жолдар экрандалып, зиянды HTML/JS скрипттерін енгізуді бұғаттайды.',
         sec2_t: '2. Segment Guardrail және Anti-Injection',
         sec2_s: 'Мәтінді фрагменттерге бөліп, ұзақ сұрау ішіндегі бөгде сөйлемдерді табады және prompt-injection бұғаттайды.',
-        sec3_t: '3. Rate Limiting және сессиялық қолжетімділік',
-        sec3_s: 'Флудтан қорғау үшін сұраулар жиілігін шектеу және кілтті тек белсенді сессияда сақтау.',
+        sec3_t: '3. Rate Limiting және ашық режим',
+        sec3_s: 'Тексерушілер үшін кедергісіз ашық қолжетімділік + флудқа қарсы лимит және кілтті тек сессияда сақтау.',
         api_title: 'Gemini API баптау (міндетті емес)',
         api_sub: 'Сайт кілтсіз де локальді режимде толық жұмыс істейді. Gemini API кілтін қоссаңыз, чат бұлттық модельге де жүгінеді.',
         api_del: 'Кілтті өшіру',
         api_save: 'Сақтау'
       },
       en: {
-        auth_title: 'Protected System Sign-In',
-        auth_sub: 'Protected by session verification, anti-spam rate limiting, anti-injection, and segment-level topic guardrails.',
-        auth_login_lbl: 'Username / Login',
-        auth_pass_lbl: 'Password',
-        auth_btn: 'Sign In to Dashboard',
-        auth_demo: 'Demo Login (1-Click)',
+        open_badge: 'OPEN ACCESS',
         sync_updated: 'RK Norms Database synced:',
         sync_next: 'Next 24h cycle in:',
         sync_btn: '↻ Sync Now',
@@ -942,10 +860,9 @@
         nav_calc: '🧮 Calcs & Checklist',
         nav_norms: '📚 Database (24h)',
         nav_history: '📁 History & Security',
-        btn_logout: 'Logout',
-        hero_badge: 'Architectural Intelligence • 24h Base Rotation',
+        hero_badge: 'Architectural Intelligence • Open Access • 24h Base Rotation',
         hero_title: 'Architectural Compliance & Norm Check for Kazakhstan Standards',
-        hero_sub: 'NormAI v2.5 validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes with daily 24h rotations and off-topic guardrails.',
+        hero_sub: 'NormAI v2.6 opens directly without login or password for frictionless testing: validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes with daily 24h rotations.',
         hero_cta1: 'Run Inspection →',
         hero_cta2: 'Calculators & Checklist',
         daily_tag: 'DAILY 24H ROTATION',
@@ -953,11 +870,11 @@
         kpi2_title: 'Rules & Calculators',
         kpi2_sub: 'Insolation, fire, MGN, parking',
         kpi3_title: 'Completed Checks',
-        kpi3_badge: 'Session Active',
+        kpi3_badge: 'Open Access',
         kpi3_sub: 'Saved to session history',
         kpi4_title: 'Security & AI Guard',
         kpi4_sub: 'Sentence-level filtering',
-        chart_title: 'NormAI v1 vs v2.5 Benchmark',
+        chart_title: 'NormAI v1 vs v2.6 Benchmark',
         chart_sub: 'Coverage of normative documents, rules, and security guardrails',
         presets_title: 'Quick Test Presets',
         presets_sub: 'Click to open an inspection scenario',
@@ -1010,13 +927,13 @@
         hist_title: 'Project Inspection History',
         hist_sub: 'Local session log with reset capability',
         hist_clear: 'Clear History',
-        sec_title: 'Implemented Security Mechanisms (Security Layer v2.5)',
+        sec_title: 'Implemented Security & Access Modes (v2.6)',
         sec1_t: '1. Input Sanitization (Anti-XSS)',
         sec1_s: 'All strings are escaped before DOM rendering, blocking HTML/JS script injection.',
         sec2_t: '2. Segment Guardrail & Anti-Injection',
         sec2_s: 'Splits prompts into segments, flags off-topic sentences inside long queries, and blocks prompt injection.',
-        sec3_t: '3. Rate Limiting & Session Auth',
-        sec3_s: 'Request throttling against flood abuse and session-only storage for optional API keys.',
+        sec3_t: '3. Rate Limiting & Open Access',
+        sec3_s: 'Frictionless open access for reviewers + flood throttling and session-only storage for optional API keys.',
         api_title: 'Gemini API Configuration (Optional)',
         api_sub: 'Works out-of-the-box in local RAG mode without an API key. Add a Gemini API key to enable live cloud LLM responses.',
         api_del: 'Remove Key',
@@ -1053,7 +970,6 @@
     function changeLanguage(lang) {
       currentLang = ['ru', 'kk', 'en'].includes(lang) ? lang : 'ru';
       localStorage.setItem('normai_lang', currentLang);
-      document.getElementById('authLangSelect').value = currentLang;
       document.getElementById('mainLangSelect').value = currentLang;
       applyTranslations();
     }
@@ -1221,44 +1137,6 @@
         badge.textContent = 'SYNCED ✓';
         setTimeout(start24hCountdown, 1200);
       }
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const user = document.getElementById('loginInput').value.trim();
-      const pass = document.getElementById('passInput').value;
-      const errEl = document.getElementById('authError');
-
-      if (user === 'admin' && pass === 'archicore2026') {
-        sessionStorage.setItem('normai_auth', '1');
-        errEl.classList.add('hidden');
-        showApp();
-      } else {
-        errEl.textContent = 'Invalid credentials. Use admin / archicore2026';
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    function quickDemoLogin() {
-      document.getElementById('loginInput').value = 'admin';
-      document.getElementById('passInput').value = 'archicore2026';
-      sessionStorage.setItem('normai_auth', '1');
-      showApp();
-    }
-
-    function logout() {
-      sessionStorage.removeItem('normai_auth');
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
-    }
-
-    function showApp() {
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-      applyTranslations();
-      updateSyncInfo();
-      initChart();
-      renderHistory();
     }
 
     function switchTab(tabName) {
@@ -1509,7 +1387,7 @@
         div.className = isWarning
           ? 'window-pop p-3.5 rounded-xl bg-[#1d1814] border border-[#e07a38]/40 text-xs text-stone-100 max-w-2xl'
           : 'window-pop p-3.5 rounded-xl bg-[#181b20] border border-white/10 text-xs text-stone-200 max-w-2xl';
-        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-[#f59e62]' : 'text-stone-400'} mb-1">NormAI v2.5</div>${innerHtml}`;
+        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-[#f59e62]' : 'text-stone-400'} mb-1">NormAI v2.6</div>${innerHtml}`;
       }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
@@ -1527,7 +1405,7 @@
         kk: {
           park: 'Тұрақ орындары (0.8 / пәтер)',
           guest: 'Қонақ тұрағы (~15%)',
-          plot: 'Учаске',
+          plot: 'Участок',
           green: 'Көгалдандыру (25%)'
         },
         en: {
@@ -1723,7 +1601,7 @@
           labels: ['Docs', 'Rules & Calcs', '24h Sync', 'Security & i18n'],
           datasets: [
             { label: 'NormAI v1 (Streamlit)', data: [4, 6, 0, 1], backgroundColor: 'rgba(120, 113, 108, 0.45)', borderRadius: 6 },
-            { label: 'NormAI v2.5 (Minimal)', data: [8, 24, 24, 9], backgroundColor: 'rgba(224, 122, 56, 0.9)', borderRadius: 6 }
+            { label: 'NormAI v2.6 (Open)', data: [8, 24, 24, 9], backgroundColor: 'rgba(224, 122, 56, 0.9)', borderRadius: 6 }
           ]
         },
         options: {
@@ -1738,13 +1616,12 @@
       });
     }
 
-    document.getElementById('authLangSelect').value = currentLang;
     document.getElementById('mainLangSelect').value = currentLang;
     applyTranslations();
     start24hCountdown();
-    if (sessionStorage.getItem('normai_auth') === '1') {
-      showApp();
-    }
+    updateSyncInfo();
+    initChart();
+    renderHistory();
   </script>
 </body>
 </html>
