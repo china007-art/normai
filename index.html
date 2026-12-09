@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NormAI v2.3 — Архитектурный контроль норм РК</title>
+  <title>NormAI v2.4 — Архитектурный контроль норм РК</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,7 +86,6 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
 
-  <!-- AMBIENT GLOW BLOBS -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
     <div class="animate-float-slow absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
     <div class="animate-float-slow absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl" style="animation-delay: -2.5s;"></div>
@@ -103,7 +102,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-lg tracking-tight text-white">NormAI</span>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v2.3</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v2.4</span>
             </div>
             <p class="text-xs text-slate-400">ArchiCore • АЖиОЗ 25-4 • ҚР ЕЖ / ҚН РК</p>
           </div>
@@ -154,7 +153,6 @@
 
   <!-- MAIN APPLICATION -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
-    <!-- Top 24h Sync Bar -->
     <div class="no-print shimmer-bar bg-emerald-950/40 border-b border-emerald-500/20 px-4 py-2 text-xs">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 relative z-10">
         <div class="flex items-center gap-2.5">
@@ -179,7 +177,6 @@
       </div>
     </div>
 
-    <!-- Header / Navigation -->
     <header class="no-print sticky top-0 z-30 glass border-b border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -189,7 +186,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-base tracking-tight text-white">NormAI</span>
-              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">v2.3</span>
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">v2.4</span>
             </div>
             <p data-i18n="brand_sub" class="text-[11px] text-slate-400">Контроль ҚР ЕЖ / ҚН РК • ArchiCore</p>
           </div>
@@ -232,7 +229,6 @@
       </div>
     </header>
 
-    <!-- CONTENT AREA -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
 
       <!-- TAB 1: DASHBOARD -->
@@ -247,7 +243,7 @@
                 Проверка проектов на соответствие нормам РК — быстро и точно
               </h1>
               <p data-i18n="hero_sub" class="text-sm text-slate-300 leading-relaxed">
-                NormAI v2.3 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.
+                NormAI v2.4 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.
               </p>
             </div>
             <div class="flex flex-wrap gap-2.5">
@@ -260,7 +256,6 @@
             </div>
           </div>
 
-          <!-- Daily 24h Rotating Norm Bulletin Banner -->
           <div id="dailyBulletinBanner" class="mt-5 pt-4 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px]" data-i18n="daily_tag">
@@ -272,7 +267,6 @@
           </div>
         </div>
 
-        <!-- KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="glass card-hover rounded-xl p-4">
             <div data-i18n="kpi1_title" class="text-xs text-slate-400 mb-1">Документов в базе РК</div>
@@ -311,12 +305,11 @@
           </div>
         </div>
 
-        <!-- Charts & Quick Scenarios -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 glass card-hover rounded-2xl p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.3</h2>
+                <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.4</h2>
                 <p data-i18n="chart_sub" class="text-xs text-slate-400">Полнота базы нормативов, правил и механизмов защиты</p>
               </div>
               <span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-emerald-300">Chart.js</span>
@@ -449,7 +442,7 @@
 
           <div id="chatMessages" class="h-96 overflow-y-auto space-y-3 pr-1">
             <div class="animate-fade-up p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl">
-              <div class="font-mono text-[11px] text-emerald-400 mb-1">NormAI Assistant v2.3 • Segment Guardrail Ready</div>
+              <div class="font-mono text-[11px] text-emerald-400 mb-1">NormAI Assistant v2.4 • Segment Guardrail Ready</div>
               <span data-i18n="chat_welcome">Привет! Я проверяю запросы по строительным нормам РК (ҚНжЕ / ҚР ЕЖ / ҚН РК / СНиП / СП). Если в длинном сообщении попадётся кусок не по теме — я прямо выделю этот фрагмент и укажу, что он не соответствует тематике NormAI.</span>
             </div>
           </div>
@@ -571,7 +564,7 @@
         </div>
 
         <div class="glass card-hover rounded-2xl p-5">
-          <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer v2.3)</h3>
+          <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer v2.4)</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <div data-i18n="sec1_t" class="font-semibold text-emerald-300 mb-1">1. Санитизация ввода (Anti-XSS)</div>
@@ -592,7 +585,7 @@
     </main>
 
     <footer class="no-print border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-      NormAI v2.3 • ArchiCore (АЖиОЗ 25-4) • 24h Daily Base Rotation
+      NormAI v2.4 • ArchiCore (АЖиОЗ 25-4) • 24h Daily Base Rotation
     </footer>
   </div>
 
@@ -618,7 +611,6 @@
   <script>
     let currentLang = localStorage.getItem('normai_lang') || 'ru';
 
-    // --- 24H DAILY ROTATING PACKS (CHANGES EVERY 24 HOURS BASED ON DAY OF YEAR) ---
     const DAILY_24H_PACKS = [
       {
         code: 'ҚР ЕЖ 2.02-101-2022 • PACK-01',
@@ -696,7 +688,7 @@
         btn_logout: 'Выход',
         hero_badge: 'Архитектурный интеллект • Реальное обновление каждые 24 часа',
         hero_title: 'Проверка проектов на соответствие нормам РК — быстро и точно',
-        hero_sub: 'NormAI v2.3 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.',
+        hero_sub: 'NormAI v2.4 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.',
         hero_cta1: 'Запустить проверку →',
         hero_cta2: 'Калькуляторы и чек-лист',
         daily_tag: 'СУТОЧНОЕ ОБНОВЛЕНИЕ (24h)',
@@ -708,7 +700,7 @@
         kpi3_sub: 'Сохраняются в историю',
         kpi4_title: 'Режим защиты и ИИ',
         kpi4_sub: 'Проверка по предложениям',
-        chart_title: 'Сравнение версий NormAI v1 vs v2.3',
+        chart_title: 'Сравнение версий NormAI v1 vs v2.4',
         chart_sub: 'Полнота базы нормативов, правил и механизмов защиты',
         presets_title: 'Быстрые сценарии',
         presets_sub: 'Кликни, чтобы загрузить кейс в Инспектор',
@@ -761,7 +753,7 @@
         hist_title: 'История проверок проекта',
         hist_sub: 'Локальный журнал сессии с возможностью очистки',
         hist_clear: 'Очистить историю',
-        sec_title: 'Реализованные механизмы защиты (Security Layer v2.3)',
+        sec_title: 'Реализованные механизмы защиты (Security Layer v2.4)',
         sec1_t: '1. Санитизация ввода (Anti-XSS)',
         sec1_s: 'Все строки экранируются перед рендерингом, блокируя внедрение вредоносных HTML/JS-скриптов.',
         sec2_t: '2. Segment Guardrail и Anti-Injection',
@@ -793,7 +785,7 @@
         btn_logout: 'Шығу',
         hero_badge: 'Сәулеттік интеллект • Әр 24 сағат сайын нақты жаңарту',
         hero_title: 'Жобаларды ҚР құрылыс нормаларына сәйкестігін тексеру — жылдам әрі дәл',
-        hero_sub: 'NormAI v2.3 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды ҚР нормалары бойынша тексереді, әр 24 сағат сайын жаңарады.',
+        hero_sub: 'NormAI v2.4 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды ҚР нормалары бойынша тексереді, әр 24 сағат сайын жаңарады.',
         hero_cta1: 'Тексеруді бастау →',
         hero_cta2: 'Калькуляторлар мен чек-лист',
         daily_tag: 'ТӘУЛІКТІК ЖАҢАРТУ (24h)',
@@ -805,7 +797,7 @@
         kpi3_sub: 'Тарихта сақталады',
         kpi4_title: 'Қорғаныс және ЖИ режимі',
         kpi4_sub: 'Сөйлем бойынша сүзгілеу',
-        chart_title: 'NormAI v1 және v2.3 нұсқаларын салыстыру',
+        chart_title: 'NormAI v1 және v2.4 нұсқаларын салыстыру',
         chart_sub: 'Нормативтер базасының, ережелер мен қорғаныс тетіктерінің толықтығы',
         presets_title: 'Жылдам сценарийлер',
         presets_sub: 'Инспекторға жүктеу үшін басыңыз',
@@ -858,7 +850,7 @@
         hist_title: 'Жобаны тексеру тарихы',
         hist_sub: 'Тазалау мүмкіндігі бар сессияның жергілікті журналы',
         hist_clear: 'Тарихты тазалау',
-        sec_title: 'Іске асырылған қорғаныс тетіктері (Security Layer v2.3)',
+        sec_title: 'Іске асырылған қорғаныс тетіктері (Security Layer v2.4)',
         sec1_t: '1. Енгізуді санитизациялау (Anti-XSS)',
         sec1_s: 'Барлық жолдар экрандалып, зиянды HTML/JS скрипттерін енгізуді бұғаттайды.',
         sec2_t: '2. Segment Guardrail және Anti-Injection',
@@ -890,7 +882,7 @@
         btn_logout: 'Logout',
         hero_badge: 'Architectural Intelligence • Real 24h Base Rotation',
         hero_title: 'Architectural Compliance & Norm Check for Kazakhstan Standards',
-        hero_sub: 'NormAI v2.3 validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes with daily 24h rotations and off-topic guardrails.',
+        hero_sub: 'NormAI v2.4 validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes with daily 24h rotations and off-topic guardrails.',
         hero_cta1: 'Run Inspection →',
         hero_cta2: 'Calculators & Checklist',
         daily_tag: 'DAILY 24H ROTATION',
@@ -902,7 +894,7 @@
         kpi3_sub: 'Saved to session history',
         kpi4_title: 'Security & AI Guard',
         kpi4_sub: 'Sentence-level filtering',
-        chart_title: 'NormAI v1 vs v2.3 Benchmark',
+        chart_title: 'NormAI v1 vs v2.4 Benchmark',
         chart_sub: 'Coverage of normative documents, rules, and security guardrails',
         presets_title: 'Quick Test Presets',
         presets_sub: 'Click to load a case into the Inspector',
@@ -955,7 +947,7 @@
         hist_title: 'Project Inspection History',
         hist_sub: 'Local session log with reset capability',
         hist_clear: 'Clear History',
-        sec_title: 'Implemented Security Mechanisms (Security Layer v2.3)',
+        sec_title: 'Implemented Security Mechanisms (Security Layer v2.4)',
         sec1_t: '1. Input Sanitization (Anti-XSS)',
         sec1_s: 'All strings are escaped before DOM rendering, blocking HTML/JS script injection.',
         sec2_t: '2. Segment Guardrail & Anti-Injection',
@@ -1290,7 +1282,7 @@
           fix: currentLang === 'kk' ? 'Терезе бағытын немесе көрші ғимаратқа дейінгі шегіністі түзетіңіз.' : currentLang === 'en' ? 'Adjust window orientation or building setback.' : 'Скорректируйте ориентацию окон или отступ соседнего здания.'
         });
       } else {
-        passes.push(`ҚР ҚН 3.02-01-2017: ${insolation} h OK`);
+        passes.push(`ҚР ҚН 3.02-01-2017: ${insolation} ч OK`);
       }
 
       const badge = document.getElementById('overallBadge');
@@ -1453,7 +1445,7 @@
         div.className = isWarning
           ? 'animate-fade-up p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-100 max-w-2xl'
           : 'animate-fade-up p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl';
-        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-amber-300' : 'text-emerald-400'} mb-1">NormAI v2.3</div>${innerHtml}`;
+        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-amber-300' : 'text-emerald-400'} mb-1">NormAI v2.4</div>${innerHtml}`;
       }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
@@ -1467,10 +1459,32 @@
       const areaM2 = Math.round(areaHa * 10000);
       const greeneryM2 = Math.round(areaM2 * 0.25);
 
+      const labels = {
+        kk: {
+          park: 'Тұрақ орындары (0.8 / пәтер)',
+          guest: 'Қонақ тұрағы (~15%)',
+          plot: 'Учаске',
+          green: 'Көгалдандыру (25%)'
+        },
+        en: {
+          park: 'Parking (0.8 / apt)',
+          guest: 'Guest parking (~15%)',
+          plot: 'Plot',
+          green: 'Greenery (25%)'
+        },
+        ru: {
+          park: 'Парковочные места (0.8 / кв.)',
+          guest: 'Гостевые места (~15%)',
+          plot: 'Участок',
+          green: 'Озеленение (25%)'
+        }
+      };
+      const l = labels[currentLang] || labels.ru;
+
       document.getElementById('parkingResult').innerHTML = `
-        <div>• Parking (0.8 / apt): <strong class="text-emerald-300">${estSpots}</strong></div>
-        <div>• Guest parking (~15%): <strong class="text-amber-300">${guestSpots}</strong></div>
-        <div>• Plot: <strong>${areaM2} m²</strong> • Greenery (25%): <strong class="text-emerald-300">${greeneryM2} m²</strong></div>
+        <div>• ${l.park}: <strong class="text-emerald-300">${estSpots}</strong></div>
+        <div>• ${l.guest}: <strong class="text-amber-300">${guestSpots}</strong></div>
+        <div>• ${l.plot}: <strong>${areaM2} м²</strong> • ${l.green}: <strong class="text-emerald-300">${greeneryM2} м²</strong></div>
       `;
     }
 
@@ -1481,10 +1495,35 @@
       const landings = Math.max(0, Math.floor(parseFloat(lengthM) / 9));
       const widthOk = widthM >= 1.2;
 
+      const labels = {
+        kk: {
+          len: 'Мин. еңіс ұзындығы (1:12)',
+          land: 'Алаңшалар (әр 9 м сайын)',
+          width: 'Ені',
+          ok: 'СӘЙКЕС (≥ 1.2 м)',
+          fail: 'СӘЙКЕС ЕМЕС (< 1.2 м)'
+        },
+        en: {
+          len: 'Min run length (1:12)',
+          land: 'Landings (every 9 m)',
+          width: 'Width',
+          ok: 'OK (≥ 1.2 m)',
+          fail: 'FAIL (< 1.2 m)'
+        },
+        ru: {
+          len: 'Мин. длина марша (1:12)',
+          land: 'Площадки (каждые 9 м)',
+          width: 'Ширина',
+          ok: 'НОРМА (≥ 1.2 м)',
+          fail: 'НАРУШЕНИЕ (< 1.2 м)'
+        }
+      };
+      const l = labels[currentLang] || labels.ru;
+
       document.getElementById('rampResult').innerHTML = `
-        <div>• Min run length (1:12): <strong class="text-emerald-300">${lengthM} m</strong></div>
-        <div>• Landings (every 9 m): <strong class="text-amber-300">${landings}</strong></div>
-        <div>• Width ${widthM} m: <strong class="${widthOk ? 'text-emerald-300' : 'text-rose-400'}">${widthOk ? 'OK (≥ 1.2 m)' : 'FAIL (< 1.2 m)'}</strong></div>
+        <div>• ${l.len}: <strong class="text-emerald-300">${lengthM} м</strong></div>
+        <div>• ${l.land}: <strong class="text-amber-300">${landings}</strong></div>
+        <div>• ${l.width} ${widthM} м: <strong class="${widthOk ? 'text-emerald-300' : 'text-rose-400'}">${widthOk ? l.ok : l.fail}</strong></div>
       `;
     }
 
@@ -1612,7 +1651,7 @@
           labels: ['Docs', 'Rules & Calcs', '24h Sync', 'Security & i18n'],
           datasets: [
             { label: 'NormAI v1 (Streamlit)', data: [4, 6, 0, 1], backgroundColor: 'rgba(100, 116, 139, 0.55)', borderRadius: 6 },
-            { label: 'NormAI v2.3 (Animated)', data: [8, 24, 24, 9], backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 }
+            { label: 'NormAI v2.4 (Animated)', data: [8, 24, 24, 9], backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 }
           ]
         },
         options: {
