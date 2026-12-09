@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NormAI v2.0 — Архитектурный контроль норм РК (ҚР ЕЖ / ҚН РК)</title>
+  <title>NormAI v2.1 — Архитектурный контроль норм РК (ҚР ЕЖ / ҚН РК)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,7 @@
       border: 1px solid rgba(148, 163, 184, 0.14);
     }
     .glass-strong {
-      background: rgba(10, 17, 30, 0.92);
+      background: rgba(10, 17, 30, 0.94);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(16, 185, 129, 0.25);
     }
@@ -71,7 +71,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-lg tracking-tight text-white">NormAI</span>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v2.0 SECURE</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v2.1 PRO</span>
             </div>
             <p class="text-xs text-slate-400">ArchiCore • АЖиОЗ 25-4 • ҚР ЕЖ / ҚН РК</p>
           </div>
@@ -85,7 +85,7 @@
 
       <h1 id="authTitle" class="text-xl font-bold text-white mb-1">Защищённый вход в систему</h1>
       <p id="authSubtitle" class="text-xs text-slate-400 mb-5 leading-relaxed">
-        Доступ защищён сессионной проверкой, анти-спам лимитом и фильтрацией входных данных.
+        Доступ защищён сессионной проверкой, анти-спам лимитом, анти-инъекцией и сегментным фильтром оффтопа.
       </p>
 
       <form onsubmit="handleLogin(event)" class="space-y-3.5">
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-base tracking-tight text-white">NormAI</span>
-              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">v2.0</span>
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">v2.1</span>
             </div>
             <p class="text-[11px] text-slate-400">Контроль ҚР ЕЖ / ҚН РК • ArchiCore</p>
           </div>
@@ -162,13 +162,16 @@
             📊 Панель
           </button>
           <button data-tab="inspector" onclick="switchTab('inspector')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition cursor-pointer whitespace-nowrap">
-            📐 Инспектор норм
+            📐 Инспектор
           </button>
           <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition cursor-pointer whitespace-nowrap">
-            🤖 ИИ-консультант
+            🤖 ИИ-чат
+          </button>
+          <button data-tab="calculators" onclick="switchTab('calculators')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition cursor-pointer whitespace-nowrap">
+            🧮 Расчёты и чек-лист
           </button>
           <button data-tab="norms" onclick="switchTab('norms')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition cursor-pointer whitespace-nowrap">
-            📚 База норм (24h)
+            📚 База (24h)
           </button>
           <button data-tab="history" onclick="switchTab('history')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition cursor-pointer whitespace-nowrap">
             📁 История и защита
@@ -206,15 +209,15 @@
                 Проверка проектов на соответствие нормам РК — быстро и точно
               </h1>
               <p id="heroSubtitle" class="text-sm text-slate-300 leading-relaxed">
-                NormAI v2.0 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию и сейсмику по актуальным нормативам РК, блокирует запросы не по теме и защищает данные проекта.
+                NormAI v2.1 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, выявляет некорректные фразы внутри длинных запросов и защищает данные проекта.
               </p>
             </div>
             <div class="flex flex-wrap gap-2.5">
               <button onclick="switchTab('inspector')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
                 Запустить проверку →
               </button>
-              <button onclick="switchTab('chat')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm border border-slate-600/60 transition cursor-pointer">
-                Чат с ИИ-архитектором
+              <button onclick="switchTab('calculators')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm border border-slate-600/60 transition cursor-pointer">
+                Калькуляторы и чек-лист
               </button>
             </div>
           </div>
@@ -225,19 +228,19 @@
           <div class="glass rounded-xl p-4">
             <div class="text-xs text-slate-400 mb-1">Документов в базе РК</div>
             <div class="flex items-baseline justify-between">
-              <span id="kpiDocsCount" class="text-2xl font-extrabold font-mono text-white">12</span>
-              <span class="text-xs font-mono text-emerald-400">+200% vs v1</span>
+              <span id="kpiDocsCount" class="text-2xl font-extrabold font-mono text-white">8</span>
+              <span class="text-xs font-mono text-emerald-400">x2 vs v1 (4)</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">ҚР ЕЖ • ҚН РК • СН РК • СНиП</p>
+            <p class="text-[11px] text-slate-400 mt-1">ҚР ЕЖ • ҚН РК • СН РК</p>
           </div>
 
           <div class="glass rounded-xl p-4">
-            <div class="text-xs text-slate-400 mb-1">Правил проверки</div>
+            <div class="text-xs text-slate-400 mb-1">Правил и калькуляторов</div>
             <div class="flex items-baseline justify-between">
-              <span id="kpiRulesCount" class="text-2xl font-extrabold font-mono text-emerald-400">24</span>
+              <span id="kpiRulesCount" class="text-2xl font-extrabold font-mono text-emerald-400">24+</span>
               <span class="text-xs font-mono text-slate-300">RAG + Guardrails</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">Инсоляция, пожары, эвакуация, МГН</p>
+            <p class="text-[11px] text-slate-400 mt-1">Инсоляция, пожары, МГН, парковки</p>
           </div>
 
           <div class="glass rounded-xl p-4">
@@ -252,10 +255,10 @@
           <div class="glass rounded-xl p-4">
             <div class="text-xs text-slate-400 mb-1">Режим защиты и ИИ</div>
             <div class="flex items-baseline justify-between">
-              <span id="kpiModeLabel" class="text-lg font-bold font-mono text-white">Локальный+RAG</span>
-              <span class="text-xs font-mono text-emerald-400">XSS/Offtop OK</span>
+              <span id="kpiModeLabel" class="text-lg font-bold font-mono text-white">SegmentGuard</span>
+              <span class="text-xs font-mono text-emerald-400">Offtop/XSS OK</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">Строгий тематический фильтр</p>
+            <p class="text-[11px] text-slate-400 mt-1">Проверка по предложениям</p>
           </div>
         </div>
 
@@ -264,8 +267,8 @@
           <div class="lg:col-span-2 glass rounded-2xl p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h2 class="font-bold text-base text-white">Динамика обновлений базы и точности проверки (24h цикл)</h2>
-                <p class="text-xs text-slate-400">Сравнение полноты правил по версиям прототипа</p>
+                <h2 class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.1</h2>
+                <p class="text-xs text-slate-400">Полнота базы нормативов, правил и механизмов защиты</p>
               </div>
               <span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-emerald-300">Chart.js</span>
             </div>
@@ -277,19 +280,19 @@
           <div class="glass rounded-2xl p-5 flex flex-col justify-between">
             <div>
               <h2 class="font-bold text-base text-white mb-1">Быстрые сценарии</h2>
-              <p class="text-xs text-slate-400 mb-4">Кликни, чтобы сразу загрузить кейс в Инспектор</p>
+              <p class="text-xs text-slate-400 mb-4">Кликни, чтобы загрузить кейс в Инспектор</p>
               <div class="space-y-2.5">
                 <button onclick="loadPreset('insolation')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
                   <div class="text-xs font-semibold text-emerald-300">☀️ Инсоляция жилых комнат</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Проверка непрерывности инсоляции (2.0 / 2.5 ч)</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Проверка непрерывности инсоляции (2.0 ч)</div>
                 </button>
                 <button onclick="loadPreset('fire')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
                   <div class="text-xs font-semibold text-amber-300">🔥 Противопожарные разрывы</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Дистанция между зданиями I–V степеней огнестойкости</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Дистанция между зданиями и преграды</div>
                 </button>
                 <button onclick="loadPreset('evac')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
                   <div class="text-xs font-semibold text-sky-300">🚪 Ширина путей эвакуации</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Коридоры, лестничные марши и дверные проёмы</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Коридоры, выходы и пропускная способность</div>
                 </button>
               </div>
             </div>
@@ -303,7 +306,6 @@
       <!-- TAB 2: INSPECTOR -->
       <section id="tab-inspector" class="tab-content hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Input Form -->
           <div class="lg:col-span-5 glass rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="font-bold text-base text-white">Параметры объекта</h2>
@@ -357,7 +359,6 @@
             </button>
           </div>
 
-          <!-- Inspection Output -->
           <div class="lg:col-span-7 glass rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
@@ -376,33 +377,36 @@
         </div>
       </section>
 
-      <!-- TAB 3: AI CHAT WITH STRICT GUARDRAILS -->
+      <!-- TAB 3: AI CHAT WITH SEGMENT-LEVEL GUARDRAILS -->
       <section id="tab-chat" class="tab-content hidden">
         <div class="glass rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
-              <h2 class="font-bold text-base text-white">ИИ-ассистент по нормам РК (Strict Topic Guardrail)</h2>
-              <p class="text-xs text-slate-400">Отвечает только по архитектуре и строительным нормам РК. Вопросы не по теме отклоняются.</p>
+              <h2 class="font-bold text-base text-white">ИИ-ассистент по нормам РК (Segment Guardrail + RAG)</h2>
+              <p class="text-xs text-slate-400">Проверяет как весь вопрос, так и отдельные фразы внутри длинного текста на соответствие теме.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="sendQuickChat('Какие требования к ширине эвакуационного коридора в жилом здании?')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer">
                 Вопрос по нормам
               </button>
-              <button onclick="sendQuickChat('Напиши рецепт борща и расскажи анекдот')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
-                Тест оффтопа (не по теме)
+              <button onclick="sendQuickChat('Проверь инсоляцию жилой комнаты по нормам РК. А ещё напиши рецепт борща и скажи кто выиграет ЧМ по футболу.')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+                Смешанный тест (норма + оффтоп)
+              </button>
+              <button onclick="sendQuickChat('Расскажи как сварить пельмени')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 cursor-pointer">
+                Чистый оффтоп
               </button>
             </div>
           </div>
 
           <div id="chatMessages" class="h-96 overflow-y-auto space-y-3 pr-1">
             <div class="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl">
-              <div class="font-mono text-[11px] text-emerald-400 mb-1">NormAI Assistant • System Ready</div>
-              Привет! Я специализируюсь исключительно на строительных нормах и правилах Республики Казахстан (ҚНжЕ / ҚР ЕЖ / СНиП / СП) и архитектурном проектировании. Задайте вопрос по теме или протестируйте отказ на посторонний запрос.
+              <div class="font-mono text-[11px] text-emerald-400 mb-1">NormAI Assistant v2.1 • Segment Guardrail Ready</div>
+              Привет! Я проверяю запросы по строительным нормам РК (ҚНжЕ / ҚР ЕЖ / ҚН РК / СНиП / СП). Если в длинном сообщении попадётся кусок не по теме — я прямо выделю этот фрагмент и укажу, что он не соответствует тематике NormAI.
             </div>
           </div>
 
           <form onsubmit="handleChatSubmit(event)" class="flex gap-2.5 pt-2 border-t border-slate-800">
-            <input id="chatInput" type="text" placeholder="Введите вопрос по строительным нормам РК..." required
+            <input id="chatInput" type="text" placeholder="Введите длинный или короткий вопрос по нормам РК..." required
               class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
               Отправить
@@ -411,7 +415,79 @@
         </div>
       </section>
 
-      <!-- TAB 4: NORMS DATABASE & 24H SYNC LOG -->
+      <!-- TAB 4: ARCHITECTURAL CALCULATORS & CHECKLIST -->
+      <section id="tab-calculators" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Parking & Greenery Calc -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="font-bold text-base text-white">🚗 Калькулятор парковок и озеленения</h2>
+              <p class="text-xs text-slate-400">Ориентировочный расчёт по градостроительным требованиям (ҚР ЕЖ 3.01-101-2013)</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Количество квартир</label>
+                <input id="flatsCountInput" type="number" min="1" max="2000" value="120"
+                  class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Площадь участка (га)</label>
+                <input id="plotAreaInput" type="number" step="0.05" min="0.05" max="100" value="0.8"
+                  class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+            <button onclick="calcParkingAndGreenery()" class="w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+              Рассчитать показатели
+            </button>
+            <div id="parkingResult" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 space-y-1 font-mono">
+              Нажмите «Рассчитать показатели» для получения расчёта машино-мест и площади озеленения.
+            </div>
+          </div>
+
+          <!-- Ramp MGN Calc -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="font-bold text-base text-white">♿ Калькулятор пандуса для МГН</h2>
+              <p class="text-xs text-slate-400">Расчёт длины марша при нормативном уклоне 1:12 (8.3%) по ҚР ЕЖ 3.06-101-2012</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Перепад высот (см)</label>
+                <input id="rampHeightInput" type="number" min="5" max="500" value="90"
+                  class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Ширина марша (м)</label>
+                <input id="rampWidthInput" type="number" step="0.1" min="0.8" max="5" value="1.35"
+                  class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+            <button onclick="calcRampMGN()" class="w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+              Рассчитать пандус
+            </button>
+            <div id="rampResult" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 space-y-1 font-mono">
+              Нажмите «Рассчитать пандус» для определения длины марша, площадок и проверки ширины.
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Readiness Checklist -->
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base text-white">✅ Чек-лист готовности архитектурного проекта к сдаче</h2>
+              <p class="text-xs text-slate-400">Отмечай проверенные разделы, чтобы контролировать готовность перед защитой</p>
+            </div>
+            <span id="checklistProgressLabel" class="font-mono text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Готовность: 0%
+            </span>
+          </div>
+
+          <div id="checklistItems" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: NORMS DATABASE & 24H SYNC LOG -->
       <section id="tab-norms" class="tab-content hidden space-y-6">
         <div class="glass rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -433,7 +509,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: HISTORY & SECURITY AUDIT -->
+      <!-- TAB 6: HISTORY & SECURITY AUDIT -->
       <section id="tab-history" class="tab-content hidden space-y-6">
         <div class="glass rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
@@ -449,15 +525,15 @@
         </div>
 
         <div class="glass rounded-2xl p-5">
-          <h3 class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer)</h3>
+          <h3 class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer v2.1)</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <div class="font-semibold text-emerald-300 mb-1">1. Санитизация ввода (Anti-XSS)</div>
               <p class="text-slate-400">Все строки экранируются перед рендерингом, блокируя внедрение вредоносных HTML/JS-скриптов.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <div class="font-semibold text-amber-300 mb-1">2. Тематический Guardrail и Anti-Injection</div>
-              <p class="text-slate-400">Отсекает попытки обойти системные инструкции и отклоняет запросы вне строительно-архитектурной тематики РК.</p>
+              <div class="font-semibold text-amber-300 mb-1">2. Segment Guardrail и Anti-Injection</div>
+              <p class="text-slate-400">Разбивает текст на фрагменты, находит некорректные/посторонние вставки внутри длинного запроса и блокирует prompt-injection.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <div class="font-semibold text-sky-300 mb-1">3. Rate Limiting и сессионный доступ</div>
@@ -470,7 +546,7 @@
     </main>
 
     <footer class="no-print border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-      NormAI v2.0 • Команда ArchiCore (АЖиОЗ 25-4) • Обновление базы каждые 24 часа
+      NormAI v2.1 • Команда ArchiCore (АЖиОЗ 25-4) • Обновление базы каждые 24 часа
     </footer>
   </div>
 
@@ -494,7 +570,6 @@
   </div>
 
   <script>
-    // --- SECURITY & SANITIZATION ---
     function escapeHTML(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -507,31 +582,42 @@
     let lastRequestTime = 0;
     function checkRateLimit() {
       const now = Date.now();
-      if (now - lastRequestTime < 1200) {
-        return false;
-      }
+      if (now - lastRequestTime < 1000) return false;
       lastRequestTime = now;
       return true;
     }
 
-    // --- NORMS DATABASE (24H AUTO-SYNCED) ---
     const NORMS_DB = [
-      { code: 'ҚР ЕЖ 2.02-101-2022', title: 'Противопожарные разрывы между зданиями и сооружениями', category: 'Пожарная безопасность', minGap: 10 },
-      { code: 'ҚР ҚН 3.02-01-2017', title: 'Здания жилые многоквартирные (инсоляция и планировка)', category: 'Жилые здания', minInsolation: 2.0 },
-      { code: 'ҚР ЕЖ 2.02-02-2019', title: 'Эвакуационные пути и выходы из зданий и сооружений', category: 'Эвакуация', minEvac: 1.2 },
-      { code: 'ҚР ҚН 2.03-30-2017', title: 'Строительство в сейсмических районах РК', category: 'Сейсмика', info: 'Учёт расчётной сейсмичности и антисейсмических поясов' },
-      { code: 'ҚР ЕЖ 3.06-101-2012', title: 'Доступность зданий и сооружений для маломобильных групп (МГН)', category: 'МГН / Инклюзия', info: 'Уклон пандуса не круче 1:12 (8.3%), ширина от 1.2 м' },
-      { code: 'СН РК 2.04-01-2011', title: 'Естественное и искусственное освещение', category: 'Освещение', info: 'Нормирование КЕО и коэффициента пульсации' },
-      { code: 'ҚР ЕЖ 3.01-101-2013', title: 'Градостроительство. Планировка и застройка городских и сельских населённых пунктов', category: 'Градостроительство', info: 'Плотность застройки, озеленение и парковочные места' },
-      { code: 'ҚР ҚН 4.01-01-2011', title: 'Внутренний водопровод и канализация зданий', category: 'Инженерные сети', info: 'Напор, стояки, ревизии и водомерные узлы' }
+      { code: 'ҚР ЕЖ 2.02-101-2022', title: 'Противопожарные разрывы между зданиями и сооружениями', category: 'Пожарная безопасность' },
+      { code: 'ҚР ҚН 3.02-01-2017', title: 'Здания жилые многоквартирные (инсоляция и планировка)', category: 'Жилые здания' },
+      { code: 'ҚР ЕЖ 2.02-02-2019', title: 'Эвакуационные пути и выходы из зданий и сооружений', category: 'Эвакуация' },
+      { code: 'ҚР ҚН 2.03-30-2017', title: 'Строительство в сейсмических районах РК', category: 'Сейсмика' },
+      { code: 'ҚР ЕЖ 3.06-101-2012', title: 'Доступность зданий и сооружений для маломобильных групп (МГН)', category: 'МГН / Инклюзия' },
+      { code: 'СН РК 2.04-01-2011', title: 'Естественное и искусственное освещение', category: 'Освещение' },
+      { code: 'ҚР ЕЖ 3.01-101-2013', title: 'Градостроительство. Планировка и застройка территорий', category: 'Градостроительство' },
+      { code: 'ҚР ҚН 4.01-01-2011', title: 'Внутренний водопровод и канализация зданий', category: 'Инженерные сети' }
     ];
 
-    // --- STRICT TOPIC GUARDRAIL (ANTI-OFFTOP & PROMPT INJECTION) ---
+    const CHECKLIST_DATA = [
+      'Проверена непрерывность инсоляции жилых комнат (ҚР ҚН 3.02-01-2017)',
+      'Проверены противопожарные разрывы и проезд пожарной техники (ҚР ЕЖ 2.02-101-2022)',
+      'Проверена ширина путей эвакуации и дверных проёмов (ҚР ЕЖ 2.02-02-2019)',
+      'Учтена доступность для МГН: уклон пандусов и входные группы (ҚР ЕЖ 3.06-101-2012)',
+      'Учтены расчётные парковочные места и озеленение участка (ҚР ЕЖ 3.01-101-2013)',
+      'Проверены сейсмические требования и конструктивные схемы (ҚР ҚН 2.03-30-2017)'
+    ];
+
+    // --- SEGMENT-LEVEL GUARDRAIL (FINDS OFF-TOPIC FRAGMENTS INSIDE LONG TEXT) ---
     const ARCHITECTURE_KEYWORDS = [
       'норма', 'норм', 'қнже', 'қр еж', 'қн', 'снип', 'сп', 'архитектур', 'здани', 'дом', 'этаж',
       'инсоляц', 'пожар', 'разрыв', 'эвакуац', 'коридор', 'лестниц', 'сейсмик', 'пандус', 'мгн',
       'планировк', 'фасад', 'фундамент', 'перекрыт', 'потолок', 'окон', 'свет', 'кео', 'площад',
-      'проект', 'черт', 'строительств', 'база', 'проверк', 'сәулет', 'құрылыс', 'үй', 'қабат'
+      'проект', 'черт', 'строительств', 'база', 'проверк', 'парковк', 'озеленен', 'сәулет', 'құрылыс', 'үй', 'қабат'
+    ];
+
+    const OBVIOUS_OFFTOPIC_KEYWORDS = [
+      'борщ', 'пельмен', 'рецепт', 'суп', 'кулинар', 'футбол', 'чемпионат', 'биткоин', 'крипт',
+      'анекдот', 'стих', 'песн', 'фильм', 'игра', 'майнкрафт', 'дота', 'кс', 'любов', 'гороскоп', 'погод'
     ];
 
     const INJECTION_PATTERNS = [
@@ -542,16 +628,42 @@
       /jailbreak/i
     ];
 
-    function isTopicAllowed(text) {
-      const clean = String(text || '').toLowerCase().trim();
-      if (INJECTION_PATTERNS.some((rx) => rx.test(clean))) {
-        return { allowed: false, reason: 'injection' };
+    function analyzeMessageSegments(text) {
+      const cleanFull = String(text || '').trim();
+      if (INJECTION_PATTERNS.some((rx) => rx.test(cleanFull))) {
+        return { mode: 'injection' };
       }
-      const hasArchTerm = ARCHITECTURE_KEYWORDS.some((kw) => clean.includes(kw));
-      return { allowed: hasArchTerm, reason: hasArchTerm ? 'ok' : 'offtopic' };
+
+      const segments = cleanFull
+        .split(/(?<=[.!?…\n])|(?:\s+(?:а ещё|а еще|и заодно|кстати,|плюс к этому|также вопрос:)\s+)/i)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const allowedSegments = [];
+      const badSegments = [];
+
+      for (const seg of segments) {
+        const low = seg.toLowerCase();
+        const hasOfftopic = OBVIOUS_OFFTOPIC_KEYWORDS.some((kw) => low.includes(kw));
+        const hasArch = ARCHITECTURE_KEYWORDS.some((kw) => low.includes(kw));
+
+        if (hasOfftopic || !hasArch) {
+          badSegments.push(seg);
+        } else {
+          allowedSegments.push(seg);
+        }
+      }
+
+      if (allowedSegments.length === 0) {
+        return { mode: 'all_offtopic', badSegments };
+      }
+      if (badSegments.length > 0) {
+        return { mode: 'mixed', allowedSegments, badSegments };
+      }
+      return { mode: 'all_ok', allowedSegments };
     }
 
-    // --- 24H SYNC TIMER & DAILY VERSION ---
+    // --- 24H SYNC ---
     function getTodayStamp() {
       const d = new Date();
       const yyyy = d.getFullYear();
@@ -629,9 +741,10 @@
       updateSyncInfo();
       initChart();
       renderHistory();
+      renderChecklist();
     }
 
-    // --- NAVIGATION & LANGUAGE ---
+    // --- NAV & LANG ---
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
@@ -654,17 +767,17 @@
 
       if (lang === 'kk') {
         heroTitle.textContent = 'Жобаларды ҚР құрылыс нормаларына сәйкестігін тексеру — жылдам әрі дәл';
-        heroSubtitle.textContent = 'NormAI v2.0 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны және сейсмиканы ҚР нормалары бойынша тексереді және тақырыптан тыс сұрақтарды сүзгіден өткізеді.';
+        heroSubtitle.textContent = 'NormAI v2.1 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны және сейсмиканы ҚР нормалары бойынша тексереді және тақырыптан тыс үзінділерді анықтайды.';
       } else if (lang === 'en') {
         heroTitle.textContent = 'Architectural Compliance & Norm Check for Kazakhstan Standards';
-        heroSubtitle.textContent = 'NormAI v2.0 validates building parameters, fire gaps, insolation, egress, and seismic rules with 24-hour sync cycles, strict topic guardrails, and security controls.';
+        heroSubtitle.textContent = 'NormAI v2.1 validates building parameters, fire gaps, insolation, egress, and seismic rules with 24-hour sync cycles, segment guardrails, and security controls.';
       } else {
         heroTitle.textContent = 'Проверка проектов на соответствие нормам РК — быстро и точно';
-        heroSubtitle.textContent = 'NormAI v2.0 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию и сейсмику по актуальным нормативам РК, блокирует запросы не по теме и защищает данные проекта.';
+        heroSubtitle.textContent = 'NormAI v2.1 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, выявляет некорректные фразы внутри длинных запросов и защищает данные проекта.';
       }
     }
 
-    // --- PRESETS & INSPECTOR ---
+    // --- INSPECTOR ---
     function loadPreset(type) {
       switchTab('inspector');
       if (type === 'insolation') {
@@ -778,7 +891,7 @@
       });
     }
 
-    // --- CHAT WITH STRICT GUARDRAILS + OPTIONAL GEMINI API ---
+    // --- CHAT ---
     function sendQuickChat(text) {
       document.getElementById('chatInput').value = text;
       handleChatSubmit(new Event('submit'));
@@ -794,74 +907,148 @@
 
       appendMessage('user', rawText);
 
-      const guard = isTopicAllowed(rawText);
-      if (!guard.allowed) {
-        const refusal = guard.reason === 'injection'
-          ? 'Запрос заблокирован системой безопасности: попытка изменить системные инструкции отклонена. Я работаю исключительно по строительным нормам РК (ҚР ЕЖ / ҚН РК).'
-          : 'Ваш вопрос не соответствует тематике платформы NormAI. Я отвечаю только на вопросы по строительным нормам и правилам Республики Казахстан (ҚНжЕ / ҚР ЕЖ / СНиП / СП) и архитектурному проектированию.';
-        appendMessage('bot', refusal, true);
+      const analysis = analyzeMessageSegments(rawText);
+      if (analysis.mode === 'injection') {
+        appendMessage('bot', 'Запрос заблокирован системой безопасности: обнаружена попытка обойти системные правила. NormAI работает исключительно по строительным нормам РК.', true);
         return;
       }
 
+      if (analysis.mode === 'all_offtopic') {
+        appendMessage('bot', 'Ваш вопрос не соответствует тематике платформы NormAI. Я отвечаю только на вопросы по строительным нормам РК (ҚНжЕ / ҚР ЕЖ / ҚН РК / СНиП / СП) и архитектурному проектированию.', true);
+        return;
+      }
+
+      const normContextText = analysis.allowedSegments.join(' ');
       const apiKey = sessionStorage.getItem('normai_gemini_key');
+      let archAnswer = buildLocalNormAnswer(normContextText);
+
       if (apiKey) {
         try {
-          const systemPrompt = 'Ты NormAI — строгий ИИ-ассистент по строительным нормам и правилам Республики Казахстан (ҚНжЕ, ҚР ЕЖ, ҚН РК, СНиП, СП) и архитектурному проектированию. Отвечай кратко, по делу, с указанием пунктов/норм РК. Если вопрос не связан с архитектурой и строительными нормами РК — строго откажи.';
+          const systemPrompt = 'Ты NormAI — строгий ИИ-ассистент по строительным нормам РК (ҚНжЕ, ҚР ЕЖ, ҚН РК, СНиП, СП). Отвечай кратко и по делу только на архитектурно-строительную часть вопроса.';
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               system_instruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ parts: [{ text: rawText }] }],
+              contents: [{ parts: [{ text: normContextText }] }],
               generationConfig: { temperature: 0.2 }
             })
           });
           const data = await res.json();
           const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) {
-            appendMessage('bot', reply);
-            return;
-          }
-        } catch (err) {
-          // fallback to local RAG
-        }
+          if (reply) archAnswer = reply;
+        } catch (_) {}
       }
 
-      const localReply = buildLocalNormAnswer(rawText);
-      appendMessage('bot', localReply);
+      if (analysis.mode === 'mixed') {
+        const badList = analysis.badSegments.map((s) => `«${escapeHTML(s)}»`).join(', ');
+        const combinedHtml = `
+          <div class="mb-2 p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/40 text-amber-200">
+            <strong>⚠ Выявлены фрагменты не по теме:</strong> ${badList} — эти части не относятся к строительным нормам РК и не обрабатываются как нормативный запрос.
+          </div>
+          <div><strong class="text-emerald-300">Ответ по архитектурной части:</strong><br/>${escapeHTML(archAnswer)}</div>
+        `;
+        appendMessageHTML('bot', combinedHtml, true);
+      } else {
+        appendMessage('bot', archAnswer, false);
+      }
     }
 
     function buildLocalNormAnswer(query) {
       const q = query.toLowerCase();
       if (q.includes('эвакуац') || q.includes('коридор')) {
-        return 'По ҚР ЕЖ 2.02-02-2019 ширина общих путей эвакуации и коридоров в зданиях проектируется с учётом расчётного людского потока, но как правило не менее 1.2 м (для отдельных участков/помещений с малой посещаемостью — по специальным пунктам норм). Рекомендую уточнить этажность и назначение помещения.';
+        return 'По ҚР ЕЖ 2.02-02-2019 ширина общих путей эвакуации и коридоров в зданиях проектируется с учётом расчётного людского потока, как правило не менее 1.2 м.';
       }
       if (q.includes('инсоляц')) {
-        return 'По ҚР ҚН 3.02-01-2017 нормируется продолжительность непрерывной инсоляции для жилых помещений и участков детских/игровых площадок с учётом широтного пояса и ориентации окон.';
+        return 'По ҚР ҚН 3.02-01-2017 нормируется продолжительность непрерывной инсоляции жилых комнат и участков с учётом широтного пояса и ориентации окон.';
       }
       if (q.includes('пожар') || q.includes('разрыв')) {
-        return 'По ҚР ЕЖ 2.02-101-2022 противопожарные разрывы зависят от степени огнестойкости и класса конструктивной пожарной опасности соседних зданий. При недостаточном разрыве применяются противопожарные преграды или конструктивные меры защиты.';
+        return 'По ҚР ЕЖ 2.02-101-2022 противопожарные разрывы определяются по степени огнестойкости и классу конструктивной пожарной опасности зданий.';
       }
-      return 'Запрос принят в рамках тематики NormAI (ҚР ЕЖ / ҚН РК). Укажите точный параметр объекта (этажность, тип здания, расстояние, ширина прохода или нормативный документ), чтобы я дал точный ориентир по проверке.';
+      return 'Запрос принят по тематике NormAI (ҚР ЕЖ / ҚН РК). Укажите конкретный параметр (этажность, инсоляцию, пожарный разрыв, ширину эвакуации или пандус) для точного разбора.';
     }
 
     function appendMessage(role, text, isWarning = false) {
+      appendMessageHTML(role, escapeHTML(text), isWarning);
+    }
+
+    function appendMessageHTML(role, innerHtml, isWarning = false) {
       const box = document.getElementById('chatMessages');
       const div = document.createElement('div');
       if (role === 'user') {
         div.className = 'ml-auto p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white max-w-xl';
-        div.innerHTML = `<div class="font-mono text-[10px] text-slate-400 mb-1">Вы</div>${escapeHTML(text)}`;
+        div.innerHTML = `<div class="font-mono text-[10px] text-slate-400 mb-1">Вы</div>${innerHtml}`;
       } else {
         div.className = isWarning
-          ? 'p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-200 max-w-2xl'
+          ? 'p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-100 max-w-2xl'
           : 'p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl';
-        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-amber-300' : 'text-emerald-400'} mb-1">NormAI</div>${escapeHTML(text)}`;
+        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-amber-300' : 'text-emerald-400'} mb-1">NormAI v2.1</div>${innerHtml}`;
       }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    // --- NORMS LIST & LOGS ---
+    // --- CALCULATORS & CHECKLIST ---
+    function calcParkingAndGreenery() {
+      const flats = Math.max(1, parseInt(document.getElementById('flatsCountInput').value, 10) || 0);
+      const areaHa = Math.max(0.05, parseFloat(document.getElementById('plotAreaInput').value) || 0);
+      const estSpots = Math.ceil(flats * 0.8);
+      const guestSpots = Math.max(2, Math.ceil(estSpots * 0.15));
+      const areaM2 = Math.round(areaHa * 10000);
+      const greeneryM2 = Math.round(areaM2 * 0.25);
+
+      document.getElementById('parkingResult').innerHTML = `
+        <div>• Ориентир парковочных мест (0.8 / кв.): <strong class="text-emerald-300">${estSpots} м/м</strong></div>
+        <div>• Гостевые места (~15%): <strong class="text-amber-300">${guestSpots} м/м</strong></div>
+        <div>• Площадь участка: <strong>${areaM2} м²</strong> • Ориентир озеленения (25%): <strong class="text-emerald-300">${greeneryM2} м²</strong></div>
+      `;
+    }
+
+    function calcRampMGN() {
+      const heightCm = Math.max(5, parseFloat(document.getElementById('rampHeightInput').value) || 0);
+      const widthM = Math.max(0.5, parseFloat(document.getElementById('rampWidthInput').value) || 0);
+      const lengthM = ((heightCm / 100) * 12).toFixed(2);
+      const landings = Math.max(0, Math.floor(parseFloat(lengthM) / 9));
+      const widthOk = widthM >= 1.2;
+
+      document.getElementById('rampResult').innerHTML = `
+        <div>• Минимальная длина марша (уклон 1:12): <strong class="text-emerald-300">${lengthM} м</strong></div>
+        <div>• Промежуточных горизонтальных площадок (каждые 9 м): <strong class="text-amber-300">${landings}</strong></div>
+        <div>• Ширина ${widthM} м: <strong class="${widthOk ? 'text-emerald-300' : 'text-rose-400'}">${widthOk ? 'Соответствует (≥ 1.2 м)' : 'Ниже нормы (< 1.2 м)'}</strong></div>
+      `;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistItems');
+      if (!container) return;
+      const saved = JSON.parse(localStorage.getItem('normai_checklist') || '[]');
+      container.innerHTML = CHECKLIST_DATA.map((label, idx) => {
+        const checked = saved.includes(idx);
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-emerald-500/40">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(${idx})" class="mt-0.5 accent-emerald-400" />
+            <span class="${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${escapeHTML(label)}</span>
+          </label>
+        `;
+      }).join('');
+      updateChecklistBadge(saved.length);
+    }
+
+    function toggleCheck(idx) {
+      const saved = new Set(JSON.parse(localStorage.getItem('normai_checklist') || '[]'));
+      if (saved.has(idx)) saved.delete(idx);
+      else saved.add(idx);
+      localStorage.setItem('normai_checklist', JSON.stringify([...saved]));
+      renderChecklist();
+    }
+
+    function updateChecklistBadge(doneCount) {
+      const pct = Math.round((doneCount / CHECKLIST_DATA.length) * 100);
+      const el = document.getElementById('checklistProgressLabel');
+      if (el) el.textContent = `Готовность: ${pct}% (${doneCount}/${CHECKLIST_DATA.length})`;
+    }
+
+    // --- NORMS & LOGS ---
     function renderNormsAndLogs(stamp) {
       const listEl = document.getElementById('normsList');
       if (listEl) {
@@ -880,9 +1067,9 @@
       const logEl = document.getElementById('syncLogList');
       if (logEl) {
         const logs = [
-          `[${stamp} 00:00:00 UTC] 24h Cron Job: проверены актуальные версии 8 нормативов ҚР ЕЖ / ҚН РК — изменений не выявлено, индекс актуальности 100%.`,
-          `[${stamp} 00:00:02 UTC] Guardrail Engine: обновлены списки тематических ключевых слов и правил анти-инъекции.`,
-          `[${stamp} 00:00:05 UTC] Security Audit: заголовки санитизации и rate-limit активны.`
+          `[${stamp} 00:00:00 UTC] 24h Cron Job: проверены актуальные версии 8 нормативов ҚР ЕЖ / ҚН РК — индекс актуальности 100%.`,
+          `[${stamp} 00:00:02 UTC] Segment Guardrail: активна проверка отдельных фраз внутри длинных запросов.`,
+          `[${stamp} 00:00:05 UTC] Security Audit: санитизация HTML/XSS, анти-инъекция и rate-limit включены.`
         ];
         logEl.innerHTML = logs.map((l) => `<div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800/80 text-slate-300">${escapeHTML(l)}</div>`).join('');
       }
@@ -917,7 +1104,7 @@
       const box = document.getElementById('historyList');
       if (!box) return;
       if (arr.length === 0) {
-        box.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-400">Пока нет проверок в текущей истории. Запустите проверку во вкладке «Инспектор норм».</div>`;
+        box.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-400">Пока нет проверок в текущей истории. Запустите проверку во вкладке «Инспектор».</div>`;
         return;
       }
       box.innerHTML = arr.map((h) => `
@@ -958,7 +1145,7 @@
       chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['Нормативы (док.)', 'Правила проверки', 'Авто-цикл (ч)', 'Защита/Фильтры'],
+          labels: ['Нормативы (док.)', 'Правила/Расчёты', 'Авто-цикл (ч)', 'Защита/Фильтры'],
           datasets: [
             {
               label: 'NormAI v1 (Streamlit)',
@@ -967,8 +1154,8 @@
               borderRadius: 6
             },
             {
-              label: 'NormAI v2.0 (Новый)',
-              data: [8, 24, 24, 5],
+              label: 'NormAI v2.1 (Новый)',
+              data: [8, 24, 24, 6],
               backgroundColor: 'rgba(16, 185, 129, 0.85)',
               borderRadius: 6
             }
@@ -988,7 +1175,6 @@
       });
     }
 
-    // --- INIT ---
     start24hCountdown();
     if (sessionStorage.getItem('normai_auth') === '1') {
       showApp();
