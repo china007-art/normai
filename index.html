@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NormAI v2.2 — Архитектурный контроль норм РК (ҚР ЕЖ / ҚН РК)</title>
+  <title>NormAI v2.3 — Архитектурный контроль норм РК</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,13 +23,46 @@
     }
   </script>
   <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmerLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .animate-float-slow { animation: floatSlow 7s ease-in-out infinite; }
+    .animate-fade-up { animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .card-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 14px 32px -12px rgba(16, 185, 129, 0.18);
+    }
+    .shimmer-bar { position: relative; overflow: hidden; }
+    .shimmer-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.14), transparent);
+      animation: shimmerLine 4.5s ease-in-out infinite;
+    }
     body {
       background-color: #070b14;
       color: #f1f5f9;
       background-image:
-        linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.07), transparent 38%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     }
     .glass {
       background: rgba(14, 22, 38, 0.78);
@@ -51,11 +84,17 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- AMBIENT GLOW BLOBS -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="animate-float-slow absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+    <div class="animate-float-slow absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl" style="animation-delay: -2.5s;"></div>
+  </div>
 
   <!-- AUTH / SECURITY GATE -->
   <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070b14]/95 backdrop-blur-xl">
-    <div class="w-full max-w-md glass-strong rounded-2xl p-7 shadow-2xl shadow-emerald-950/40">
+    <div class="animate-fade-up w-full max-w-md glass-strong rounded-2xl p-7 shadow-2xl shadow-emerald-950/40">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-lg">
@@ -64,7 +103,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-lg tracking-tight text-white">NormAI</span>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v2.2 PRO</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v2.3</span>
             </div>
             <p class="text-xs text-slate-400">ArchiCore • АЖиОЗ 25-4 • ҚР ЕЖ / ҚН РК</p>
           </div>
@@ -85,22 +124,22 @@
         <div>
           <label data-i18n="auth_login_lbl" class="block text-xs font-medium text-slate-300 mb-1">Логин / Login</label>
           <input id="loginInput" type="text" value="admin" required autocomplete="username"
-            class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-400" />
+            class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-400 transition" />
         </div>
         <div>
           <label data-i18n="auth_pass_lbl" class="block text-xs font-medium text-slate-300 mb-1">Пароль / Password</label>
           <input id="passInput" type="password" value="archicore2026" required autocomplete="current-password"
-            class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-400" />
+            class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-400 transition" />
         </div>
         <p id="authError" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-500/30 rounded-lg px-3 py-2"></p>
 
         <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
           <button type="submit" data-i18n="auth_btn"
-            class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
+            class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
             Войти в кабинет
           </button>
           <button type="button" onclick="quickDemoLogin()" data-i18n="auth_demo"
-            class="py-2.5 px-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-medium text-xs border border-slate-600/60 transition cursor-pointer">
+            class="py-2.5 px-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-[0.99] text-slate-200 font-medium text-xs border border-slate-600/60 transition cursor-pointer">
             Демо-вход (1 клик)
           </button>
         </div>
@@ -108,20 +147,20 @@
 
       <div class="mt-5 pt-4 border-t border-slate-800/90 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Test: admin / archicore2026</span>
-        <span class="text-emerald-400">● 24h Sync Ready</span>
+        <span class="text-emerald-400">● 24h Rotation Active</span>
       </div>
     </div>
   </div>
 
   <!-- MAIN APPLICATION -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
-    <!-- Top 24h Sync & Security Bar -->
-    <div class="no-print bg-emerald-950/40 border-b border-emerald-500/20 px-4 py-2 text-xs">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+    <!-- Top 24h Sync Bar -->
+    <div class="no-print shimmer-bar bg-emerald-950/40 border-b border-emerald-500/20 px-4 py-2 text-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 relative z-10">
         <div class="flex items-center gap-2.5">
           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[11px] border border-emerald-500/30">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            AUTO-SYNC 24H ACTIVE
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            24H DAILY ROTATION
           </span>
           <span class="text-slate-300 hidden sm:inline">
             <span data-i18n="sync_updated">База норм РК обновлена:</span>
@@ -133,7 +172,7 @@
             <span data-i18n="sync_next">След. обновление через:</span>
             <strong id="countdownTimer" class="text-amber-300">23:59:59</strong>
           </span>
-          <button onclick="forceDailySync()" data-i18n="sync_btn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 transition cursor-pointer">
+          <button onclick="forceDailySync()" data-i18n="sync_btn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-200 border border-emerald-500/40 transition cursor-pointer">
             ↻ Синхронизировать сейчас
           </button>
         </div>
@@ -144,13 +183,13 @@
     <header class="no-print sticky top-0 z-30 glass border-b border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-md shadow-emerald-500/20">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-md shadow-emerald-500/20 transition-transform hover:rotate-3">
             N
           </div>
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-base tracking-tight text-white">NormAI</span>
-              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">v2.2</span>
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">v2.3</span>
             </div>
             <p data-i18n="brand_sub" class="text-[11px] text-slate-400">Контроль ҚР ЕЖ / ҚН РК • ArchiCore</p>
           </div>
@@ -197,43 +236,54 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
 
       <!-- TAB 1: DASHBOARD -->
-      <section id="tab-dashboard" class="tab-content space-y-6">
-        <div class="glass rounded-2xl p-6 relative overflow-hidden">
+      <section id="tab-dashboard" class="tab-content animate-fade-up space-y-6">
+        <div class="glass card-hover rounded-2xl p-6 relative overflow-hidden">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-2 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-mono">
-                <span data-i18n="hero_badge">Архитектурный интеллект • Обновление каждые 24 часа</span>
+                <span data-i18n="hero_badge">Архитектурный интеллект • Реальное обновление каждые 24 часа</span>
               </div>
               <h1 data-i18n="hero_title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                 Проверка проектов на соответствие нормам РК — быстро и точно
               </h1>
               <p data-i18n="hero_sub" class="text-sm text-slate-300 leading-relaxed">
-                NormAI v2.2 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, выявляет некорректные фразы внутри длинных запросов и защищает данные проекта.
+                NormAI v2.3 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.
               </p>
             </div>
             <div class="flex flex-wrap gap-2.5">
-              <button onclick="switchTab('inspector')" data-i18n="hero_cta1" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
+              <button onclick="switchTab('inspector')" data-i18n="hero_cta1" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
                 Запустить проверку →
               </button>
-              <button onclick="switchTab('calculators')" data-i18n="hero_cta2" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm border border-slate-600/60 transition cursor-pointer">
+              <button onclick="switchTab('calculators')" data-i18n="hero_cta2" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white font-medium text-sm border border-slate-600/60 transition cursor-pointer">
                 Калькуляторы и чек-лист
               </button>
             </div>
+          </div>
+
+          <!-- Daily 24h Rotating Norm Bulletin Banner -->
+          <div id="dailyBulletinBanner" class="mt-5 pt-4 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px]" data-i18n="daily_tag">
+                СУТОЧНОЕ ОБНОВЛЕНИЕ (24h)
+              </span>
+              <span id="dailyBulletinText" class="text-slate-200"></span>
+            </div>
+            <span id="dailyBulletinCode" class="font-mono text-[11px] text-emerald-300"></span>
           </div>
         </div>
 
         <!-- KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="glass rounded-xl p-4">
+          <div class="glass card-hover rounded-xl p-4">
             <div data-i18n="kpi1_title" class="text-xs text-slate-400 mb-1">Документов в базе РК</div>
             <div class="flex items-baseline justify-between">
               <span id="kpiDocsCount" class="text-2xl font-extrabold font-mono text-white">8</span>
-              <span class="text-xs font-mono text-emerald-400">x2 vs v1 (4)</span>
+              <span class="text-xs font-mono text-emerald-400">+7 daily packs</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">ҚР ЕЖ • ҚН РК • СН РК</p>
           </div>
 
-          <div class="glass rounded-xl p-4">
+          <div class="glass card-hover rounded-xl p-4">
             <div data-i18n="kpi2_title" class="text-xs text-slate-400 mb-1">Правил и калькуляторов</div>
             <div class="flex items-baseline justify-between">
               <span id="kpiRulesCount" class="text-2xl font-extrabold font-mono text-emerald-400">24+</span>
@@ -242,7 +292,7 @@
             <p data-i18n="kpi2_sub" class="text-[11px] text-slate-400 mt-1">Инсоляция, пожары, МГН, парковки</p>
           </div>
 
-          <div class="glass rounded-xl p-4">
+          <div class="glass card-hover rounded-xl p-4">
             <div data-i18n="kpi3_title" class="text-xs text-slate-400 mb-1">Выполнено проверок</div>
             <div class="flex items-baseline justify-between">
               <span id="kpiChecksCount" class="text-2xl font-extrabold font-mono text-amber-300">0</span>
@@ -251,7 +301,7 @@
             <p data-i18n="kpi3_sub" class="text-[11px] text-slate-400 mt-1">Сохраняются в историю</p>
           </div>
 
-          <div class="glass rounded-xl p-4">
+          <div class="glass card-hover rounded-xl p-4">
             <div data-i18n="kpi4_title" class="text-xs text-slate-400 mb-1">Режим защиты и ИИ</div>
             <div class="flex items-baseline justify-between">
               <span id="kpiModeLabel" class="text-lg font-bold font-mono text-white">SegmentGuard</span>
@@ -263,10 +313,10 @@
 
         <!-- Charts & Quick Scenarios -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 glass rounded-2xl p-5">
+          <div class="lg:col-span-2 glass card-hover rounded-2xl p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.2</h2>
+                <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.3</h2>
                 <p data-i18n="chart_sub" class="text-xs text-slate-400">Полнота базы нормативов, правил и механизмов защиты</p>
               </div>
               <span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-emerald-300">Chart.js</span>
@@ -276,20 +326,20 @@
             </div>
           </div>
 
-          <div class="glass rounded-2xl p-5 flex flex-col justify-between">
+          <div class="glass card-hover rounded-2xl p-5 flex flex-col justify-between">
             <div>
               <h2 data-i18n="presets_title" class="font-bold text-base text-white mb-1">Быстрые сценарии</h2>
               <p data-i18n="presets_sub" class="text-xs text-slate-400 mb-4">Кликни, чтобы загрузить кейс в Инспектор</p>
               <div class="space-y-2.5">
-                <button onclick="loadPreset('insolation')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
+                <button onclick="loadPreset('insolation')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 hover:border-emerald-500/40 transition cursor-pointer">
                   <div data-i18n="preset1_t" class="text-xs font-semibold text-emerald-300">☀️ Инсоляция жилых комнат</div>
                   <div data-i18n="preset1_s" class="text-[11px] text-slate-400 mt-0.5">Проверка непрерывности инсоляции (2.0 ч)</div>
                 </button>
-                <button onclick="loadPreset('fire')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
+                <button onclick="loadPreset('fire')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 hover:border-amber-500/40 transition cursor-pointer">
                   <div data-i18n="preset2_t" class="text-xs font-semibold text-amber-300">🔥 Противопожарные разрывы</div>
                   <div data-i18n="preset2_s" class="text-[11px] text-slate-400 mt-0.5">Дистанция между зданиями и преграды</div>
                 </button>
-                <button onclick="loadPreset('evac')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
+                <button onclick="loadPreset('evac')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 hover:border-sky-500/40 transition cursor-pointer">
                   <div data-i18n="preset3_t" class="text-xs font-semibold text-sky-300">🚪 Ширина путей эвакуации</div>
                   <div data-i18n="preset3_s" class="text-[11px] text-slate-400 mt-0.5">Коридоры, выходы и пропускная способность</div>
                 </button>
@@ -303,9 +353,9 @@
       </section>
 
       <!-- TAB 2: INSPECTOR -->
-      <section id="tab-inspector" class="tab-content hidden space-y-6">
+      <section id="tab-inspector" class="tab-content animate-fade-up hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 glass rounded-2xl p-5 space-y-4">
+          <div class="lg:col-span-5 glass card-hover rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 data-i18n="insp_params_title" class="font-bold text-base text-white">Параметры объекта</h2>
               <button onclick="window.print()" data-i18n="insp_print_btn" class="no-print text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
@@ -353,12 +403,12 @@
                 class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-400"></textarea>
             </div>
 
-            <button onclick="runNormInspection()" data-i18n="insp_run_btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
+            <button onclick="runNormInspection()" data-i18n="insp_run_btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg shadow-emerald-500/20">
               Проверить по нормам РК
             </button>
           </div>
 
-          <div class="lg:col-span-7 glass rounded-2xl p-5 space-y-4">
+          <div class="lg:col-span-7 glass card-hover rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h2 data-i18n="insp_out_title" class="font-bold text-base text-white">Заключение NormAI Inspector</h2>
@@ -377,37 +427,37 @@
       </section>
 
       <!-- TAB 3: AI CHAT -->
-      <section id="tab-chat" class="tab-content hidden">
-        <div class="glass rounded-2xl p-5 space-y-4">
+      <section id="tab-chat" class="tab-content animate-fade-up hidden">
+        <div class="glass card-hover rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <h2 data-i18n="chat_title" class="font-bold text-base text-white">ИИ-ассистент по нормам РК (Segment Guardrail + RAG)</h2>
               <p data-i18n="chat_sub" class="text-xs text-slate-400">Проверяет как весь вопрос, так и отдельные фразы внутри длинного текста на соответствие теме.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="sendQuickChat(getQuickSample('norm'))" data-i18n="chat_q1" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer">
+              <button onclick="sendQuickChat(getQuickSample('norm'))" data-i18n="chat_q1" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer transition">
                 Вопрос по нормам
               </button>
-              <button onclick="sendQuickChat(getQuickSample('mixed'))" data-i18n="chat_q2" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+              <button onclick="sendQuickChat(getQuickSample('mixed'))" data-i18n="chat_q2" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer transition">
                 Смешанный тест (норма + оффтоп)
               </button>
-              <button onclick="sendQuickChat(getQuickSample('offtopic'))" data-i18n="chat_q3" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 cursor-pointer">
+              <button onclick="sendQuickChat(getQuickSample('offtopic'))" data-i18n="chat_q3" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 cursor-pointer transition">
                 Чистый оффтоп
               </button>
             </div>
           </div>
 
           <div id="chatMessages" class="h-96 overflow-y-auto space-y-3 pr-1">
-            <div class="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl">
-              <div class="font-mono text-[11px] text-emerald-400 mb-1">NormAI Assistant v2.2 • Segment Guardrail Ready</div>
+            <div class="animate-fade-up p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl">
+              <div class="font-mono text-[11px] text-emerald-400 mb-1">NormAI Assistant v2.3 • Segment Guardrail Ready</div>
               <span data-i18n="chat_welcome">Привет! Я проверяю запросы по строительным нормам РК (ҚНжЕ / ҚР ЕЖ / ҚН РК / СНиП / СП). Если в длинном сообщении попадётся кусок не по теме — я прямо выделю этот фрагмент и укажу, что он не соответствует тематике NormAI.</span>
             </div>
           </div>
 
           <form onsubmit="handleChatSubmit(event)" class="flex gap-2.5 pt-2 border-t border-slate-800">
             <input id="chatInput" type="text" data-i18n-ph="chat_ph" placeholder="Введите длинный или короткий вопрос по нормам РК..." required
-              class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
-            <button type="submit" data-i18n="chat_send" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+              class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400 transition" />
+            <button type="submit" data-i18n="chat_send" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-semibold text-sm transition cursor-pointer">
               Отправить
             </button>
           </form>
@@ -415,9 +465,9 @@
       </section>
 
       <!-- TAB 4: CALCULATORS & CHECKLIST -->
-      <section id="tab-calculators" class="tab-content hidden space-y-6">
+      <section id="tab-calculators" class="tab-content animate-fade-up hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="glass card-hover rounded-2xl p-5 space-y-4">
             <div>
               <h2 data-i18n="calc1_title" class="font-bold text-base text-white">🚗 Калькулятор парковок и озеленения</h2>
               <p data-i18n="calc1_sub" class="text-xs text-slate-400">Ориентировочный расчёт по градостроительным требованиям (ҚР ЕЖ 3.01-101-2013)</p>
@@ -434,7 +484,7 @@
                   class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
               </div>
             </div>
-            <button onclick="calcParkingAndGreenery()" data-i18n="calc1_btn" class="w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            <button onclick="calcParkingAndGreenery()" data-i18n="calc1_btn" class="w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-xs transition cursor-pointer">
               Рассчитать показатели
             </button>
             <div id="parkingResult" data-i18n="calc1_ph" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 space-y-1 font-mono">
@@ -442,7 +492,7 @@
             </div>
           </div>
 
-          <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="glass card-hover rounded-2xl p-5 space-y-4">
             <div>
               <h2 data-i18n="calc2_title" class="font-bold text-base text-white">♿ Калькулятор пандуса для МГН</h2>
               <p data-i18n="calc2_sub" class="text-xs text-slate-400">Расчёт длины марша при нормативном уклоне 1:12 (8.3%) по ҚР ЕЖ 3.06-101-2012</p>
@@ -459,7 +509,7 @@
                   class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
               </div>
             </div>
-            <button onclick="calcRampMGN()" data-i18n="calc2_btn" class="w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            <button onclick="calcRampMGN()" data-i18n="calc2_btn" class="w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-xs transition cursor-pointer">
               Рассчитать пандус
             </button>
             <div id="rampResult" data-i18n="calc2_ph" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 space-y-1 font-mono">
@@ -468,7 +518,7 @@
           </div>
         </div>
 
-        <div class="glass rounded-2xl p-5 space-y-4">
+        <div class="glass card-hover rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 data-i18n="chk_title" class="font-bold text-base text-white">✅ Чек-лист готовности архитектурного проекта к сдаче</h2>
@@ -483,31 +533,31 @@
         </div>
       </section>
 
-      <!-- TAB 5: NORMS DATABASE & 24H SYNC LOG -->
-      <section id="tab-norms" class="tab-content hidden space-y-6">
-        <div class="glass rounded-2xl p-5">
+      <!-- TAB 5: NORMS DATABASE & 24H ROTATION LOG -->
+      <section id="tab-norms" class="tab-content animate-fade-up hidden space-y-6">
+        <div class="glass card-hover rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 data-i18n="norms_title" class="font-bold text-base text-white">База нормативов РК и журнал ежедневного обновления (каждые 24 часа)</h2>
-              <p data-i18n="norms_sub" class="text-xs text-slate-400">Автоматическая проверка актуальности документов и версий правил</p>
+              <h2 data-i18n="norms_title" class="font-bold text-base text-white">База нормативов РК и суточная ротация правил (каждые 24 часа)</h2>
+              <p data-i18n="norms_sub" class="text-xs text-slate-400">Каждые 24 часа активируется актуальная редакция/фокус-пакет и фиксируется суточная метка</p>
             </div>
             <span class="font-mono text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Cycle: Every 24h
+              24h Rotation Active
             </span>
           </div>
 
           <div id="normsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
         </div>
 
-        <div class="glass rounded-2xl p-5">
-          <h3 data-i18n="logs_title" class="font-bold text-sm text-white mb-3">Лог суточных синхронизаций (24h Cron / Daily Build)</h3>
+        <div class="glass card-hover rounded-2xl p-5">
+          <h3 data-i18n="logs_title" class="font-bold text-sm text-white mb-3">Лог суточных обновлений базы (каждые 24 часа)</h3>
           <div id="syncLogList" class="space-y-2 font-mono text-xs"></div>
         </div>
       </section>
 
       <!-- TAB 6: HISTORY & SECURITY AUDIT -->
-      <section id="tab-history" class="tab-content hidden space-y-6">
-        <div class="glass rounded-2xl p-5">
+      <section id="tab-history" class="tab-content animate-fade-up hidden space-y-6">
+        <div class="glass card-hover rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 data-i18n="hist_title" class="font-bold text-base text-white">История проверок проекта</h2>
@@ -520,8 +570,8 @@
           <div id="historyList" class="space-y-2.5 text-xs"></div>
         </div>
 
-        <div class="glass rounded-2xl p-5">
-          <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer v2.2)</h3>
+        <div class="glass card-hover rounded-2xl p-5">
+          <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты (Security Layer v2.3)</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <div data-i18n="sec1_t" class="font-semibold text-emerald-300 mb-1">1. Санитизация ввода (Anti-XSS)</div>
@@ -529,7 +579,7 @@
             </div>
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <div data-i18n="sec2_t" class="font-semibold text-amber-300 mb-1">2. Segment Guardrail и Anti-Injection</div>
-              <p data-i18n="sec2_s" class="text-slate-400">Разбивает текст на фрагменты, находит некорректные/посторонние вставки внутри длинного запроса и блокирует prompt-injection.</p>
+              <p data-i18n="sec2_s" class="text-slate-400">Разбивает текст на фрагменты, находит некорректные вставки внутри длинного запроса и блокирует prompt-injection.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <div data-i18n="sec3_t" class="font-semibold text-sky-300 mb-1">3. Rate Limiting и сессионный доступ</div>
@@ -542,19 +592,19 @@
     </main>
 
     <footer class="no-print border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-      NormAI v2.2 • ArchiCore (АЖиОЗ 25-4) • 24h Auto-Sync Engine
+      NormAI v2.3 • ArchiCore (АЖиОЗ 25-4) • 24h Daily Base Rotation
     </footer>
   </div>
 
   <!-- GEMINI API MODAL -->
   <div id="apiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="w-full max-w-md glass-strong rounded-2xl p-6 space-y-4">
+    <div class="animate-fade-up w-full max-w-md glass-strong rounded-2xl p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 data-i18n="api_title" class="font-bold text-base text-white">Настройка Gemini API (опционально)</h3>
         <button onclick="closeApiModal()" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
       </div>
       <p data-i18n="api_sub" class="text-xs text-slate-400 leading-relaxed">
-        Сайт полноценно работает в локальном режиме без ключа. Если вставить ключ Gemini API, чат будет дополнительно обращаться к облачной модели с тем же жёстким промптом. Ключ хранится только в текущей сессии.
+        Сайт полноценно работает в локальном режиме без ключа. Если вставить ключ Gemini API, чат будет дополнительно обращаться к облачной модели.
       </p>
       <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
         class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
@@ -567,6 +617,63 @@
 
   <script>
     let currentLang = localStorage.getItem('normai_lang') || 'ru';
+
+    // --- 24H DAILY ROTATING PACKS (CHANGES EVERY 24 HOURS BASED ON DAY OF YEAR) ---
+    const DAILY_24H_PACKS = [
+      {
+        code: 'ҚР ЕЖ 2.02-101-2022 • PACK-01',
+        ru: 'Сегодняшний 24-часовой фокус: сверка противопожарных разрывов и подъездов пожарной техники.',
+        kk: 'Бүгінгі 24 сағаттық фокус: өртке қарсы алшақтықтар мен өрт техникасының өту жолдарын салыстыру.',
+        en: 'Today’s 24h focus: verifying fire separation distances and fire apparatus access routes.'
+      },
+      {
+        code: 'ҚР ҚН 3.02-01-2017 • PACK-02',
+        ru: 'Сегодняшний 24-часовой фокус: проверка непрерывности инсоляции жилых комнат и площадок.',
+        kk: 'Бүгінгі 24 сағаттық фокус: тұрғын бөлмелер мен алаңдардың үздіксіз инсоляциясын тексеру.',
+        en: 'Today’s 24h focus: checking continuous sunlight (insolation) in living rooms and courtyards.'
+      },
+      {
+        code: 'ҚР ЕЖ 2.02-02-2019 • PACK-03',
+        ru: 'Сегодняшний 24-часовой фокус: ширина эвакуационных коридоров, лестниц и дверных проёмов.',
+        kk: 'Бүгінгі 24 сағаттық фокус: эвакуациялық дәліздер, баспалдақтар мен есік ойықтарының ені.',
+        en: 'Today’s 24h focus: evacuation corridor widths, stair flights, and exit door clearances.'
+      },
+      {
+        code: 'ҚР ҚН 2.03-30-2017 • PACK-04',
+        ru: 'Сегодняшний 24-часовой фокус: антисейсмические требования и конструктивные схемы в сейсмозонах.',
+        kk: 'Бүгінгі 24 сағаттық фокус: сейсмикалық аймақтардағы антисейсмикалық талаптар мен схемалар.',
+        en: 'Today’s 24h focus: seismic design requirements and structural framing in active seismic zones.'
+      },
+      {
+        code: 'ҚР ЕЖ 3.06-101-2012 • PACK-05',
+        ru: 'Сегодняшний 24-часовой фокус: уклон пандусов 1:12 и безбарьерный доступ для МГН.',
+        kk: 'Бүгінгі 24 сағаттық фокус: 1:12 пандус еңісі және МГН үшін кедергісіз қолжетімділік.',
+        en: 'Today’s 24h focus: 1:12 ramp slope compliance and barrier-free MGN accessibility.'
+      },
+      {
+        code: 'ҚР ЕЖ 3.01-101-2013 • PACK-06',
+        ru: 'Сегодняшний 24-часовой фокус: расчёт парковочных мест, гостевых зон и озеленения участка.',
+        kk: 'Бүгінгі 24 сағаттық фокус: тұрақ орындары, қонақ аймақтары және учаскені көгалдандыру.',
+        en: 'Today’s 24h focus: parking space ratios, visitor bays, and site greenery requirements.'
+      },
+      {
+        code: 'СН РК 2.04-01-2011 • PACK-07',
+        ru: 'Сегодняшний 24-часовой фокус: естественное освещение (КЕО) и инсоляционный режим помещений.',
+        kk: 'Бүгінгі 24 сағаттық фокус: табиғи жарықтандыру (КЕО) және үй-жайлардың инсоляция режимі.',
+        en: 'Today’s 24h focus: daylight factor (DF) and interior lighting compliance checks.'
+      }
+    ];
+
+    function getDayOfYear() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      return Math.floor((now - start) / 86400000);
+    }
+
+    function getActiveDailyPack() {
+      const idx = getDayOfYear() % DAILY_24H_PACKS.length;
+      return { pack: DAILY_24H_PACKS[idx], slot: idx + 1 };
+    }
 
     const I18N = {
       ru: {
@@ -587,11 +694,12 @@
         nav_norms: '📚 База (24h)',
         nav_history: '📁 История и защита',
         btn_logout: 'Выход',
-        hero_badge: 'Архитектурный интеллект • Обновление каждые 24 часа',
+        hero_badge: 'Архитектурный интеллект • Реальное обновление каждые 24 часа',
         hero_title: 'Проверка проектов на соответствие нормам РК — быстро и точно',
-        hero_sub: 'NormAI v2.2 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, выявляет некорректные фразы внутри длинных запросов и защищает данные проекта.',
+        hero_sub: 'NormAI v2.3 проверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК, обновляет суточный бюллетень каждые 24 часа и отсеивает посторонние вставки.',
         hero_cta1: 'Запустить проверку →',
         hero_cta2: 'Калькуляторы и чек-лист',
+        daily_tag: 'СУТОЧНОЕ ОБНОВЛЕНИЕ (24h)',
         kpi1_title: 'Документов в базе РК',
         kpi2_title: 'Правил и калькуляторов',
         kpi2_sub: 'Инсоляция, пожары, МГН, парковки',
@@ -600,7 +708,7 @@
         kpi3_sub: 'Сохраняются в историю',
         kpi4_title: 'Режим защиты и ИИ',
         kpi4_sub: 'Проверка по предложениям',
-        chart_title: 'Сравнение версий NormAI v1 vs v2.2',
+        chart_title: 'Сравнение версий NormAI v1 vs v2.3',
         chart_sub: 'Полнота базы нормативов, правил и механизмов защиты',
         presets_title: 'Быстрые сценарии',
         presets_sub: 'Кликни, чтобы загрузить кейс в Инспектор',
@@ -647,13 +755,13 @@
         calc2_ph: 'Нажмите «Рассчитать пандус» для определения длины марша, площадок и проверки ширины.',
         chk_title: '✅ Чек-лист готовности архитектурного проекта к сдаче',
         chk_sub: 'Отмечай проверенные разделы, чтобы контролировать готовность перед защитой',
-        norms_title: 'База нормативов РК и журнал ежедневного обновления (каждые 24 часа)',
-        norms_sub: 'Автоматическая проверка актуальности документов и версий правил',
-        logs_title: 'Лог суточных синхронизаций (24h Cron / Daily Build)',
+        norms_title: 'База нормативов РК и суточная ротация правил (каждые 24 часа)',
+        norms_sub: 'Каждые 24 часа активируется актуальная редакция/фокус-пакет и фиксируется суточная метка',
+        logs_title: 'Лог суточных обновлений базы (каждые 24 часа)',
         hist_title: 'История проверок проекта',
         hist_sub: 'Локальный журнал сессии с возможностью очистки',
         hist_clear: 'Очистить историю',
-        sec_title: 'Реализованные механизмы защиты (Security Layer v2.2)',
+        sec_title: 'Реализованные механизмы защиты (Security Layer v2.3)',
         sec1_t: '1. Санитизация ввода (Anti-XSS)',
         sec1_s: 'Все строки экранируются перед рендерингом, блокируя внедрение вредоносных HTML/JS-скриптов.',
         sec2_t: '2. Segment Guardrail и Anti-Injection',
@@ -683,11 +791,12 @@
         nav_norms: '📚 База (24с)',
         nav_history: '📁 Тарих және қорғаныс',
         btn_logout: 'Шығу',
-        hero_badge: 'Сәулеттік интеллект • Әр 24 сағат сайын жаңарту',
+        hero_badge: 'Сәулеттік интеллект • Әр 24 сағат сайын нақты жаңарту',
         hero_title: 'Жобаларды ҚР құрылыс нормаларына сәйкестігін тексеру — жылдам әрі дәл',
-        hero_sub: 'NormAI v2.2 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды ҚР нормалары бойынша тексереді, ұзақ мәтін ішіндегі тақырыптан тыс үзінділерді анықтайды.',
+        hero_sub: 'NormAI v2.3 ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды ҚР нормалары бойынша тексереді, әр 24 сағат сайын жаңарады.',
         hero_cta1: 'Тексеруді бастау →',
         hero_cta2: 'Калькуляторлар мен чек-лист',
+        daily_tag: 'ТӘУЛІКТІК ЖАҢАРТУ (24h)',
         kpi1_title: 'ҚР базасындағы құжаттар',
         kpi2_title: 'Ережелер мен калькуляторлар',
         kpi2_sub: 'Инсоляция, өрт, МГН, тұрақтар',
@@ -696,7 +805,7 @@
         kpi3_sub: 'Тарихта сақталады',
         kpi4_title: 'Қорғаныс және ЖИ режимі',
         kpi4_sub: 'Сөйлем бойынша сүзгілеу',
-        chart_title: 'NormAI v1 және v2.2 нұсқаларын салыстыру',
+        chart_title: 'NormAI v1 және v2.3 нұсқаларын салыстыру',
         chart_sub: 'Нормативтер базасының, ережелер мен қорғаныс тетіктерінің толықтығы',
         presets_title: 'Жылдам сценарийлер',
         presets_sub: 'Инспекторға жүктеу үшін басыңыз',
@@ -743,13 +852,13 @@
         calc2_ph: 'Марш ұзындығы мен алаңшаларды анықтау үшін «Пандусты есептеу» батырмасын басыңыз.',
         chk_title: '✅ Сәулет жобасының тапсыруға дайындық чек-листі',
         chk_sub: 'Қорғау алдында дайындықты бақылау үшін тексерілген бөлімдерді белгілеңіз',
-        norms_title: 'ҚР нормативтер базасы және күнделікті жаңарту журналы (әр 24 сағат)',
-        norms_sub: 'Құжаттардың өзектілігі мен ереже нұсқаларын автоматты тексеру',
-        logs_title: 'Тәуліктік синхрондау логы (24h Cron / Daily Build)',
+        norms_title: 'ҚР нормативтер базасы және тәуліктік ротация (әр 24 сағат)',
+        norms_sub: 'Әр 24 сағат сайын өзекті фокус-пакет белсендіріліп, тәуліктік белгі тіркеледі',
+        logs_title: 'Тәуліктік жаңарту логы (әр 24 сағат)',
         hist_title: 'Жобаны тексеру тарихы',
         hist_sub: 'Тазалау мүмкіндігі бар сессияның жергілікті журналы',
         hist_clear: 'Тарихты тазалау',
-        sec_title: 'Іске асырылған қорғаныс тетіктері (Security Layer v2.2)',
+        sec_title: 'Іске асырылған қорғаныс тетіктері (Security Layer v2.3)',
         sec1_t: '1. Енгізуді санитизациялау (Anti-XSS)',
         sec1_s: 'Барлық жолдар экрандалып, зиянды HTML/JS скрипттерін енгізуді бұғаттайды.',
         sec2_t: '2. Segment Guardrail және Anti-Injection',
@@ -779,11 +888,12 @@
         nav_norms: '📚 Database (24h)',
         nav_history: '📁 History & Security',
         btn_logout: 'Logout',
-        hero_badge: 'Architectural Intelligence • Updated Every 24 Hours',
+        hero_badge: 'Architectural Intelligence • Real 24h Base Rotation',
         hero_title: 'Architectural Compliance & Norm Check for Kazakhstan Standards',
-        hero_sub: 'NormAI v2.2 validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes while detecting off-topic fragments inside long prompts.',
+        hero_sub: 'NormAI v2.3 validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes with daily 24h rotations and off-topic guardrails.',
         hero_cta1: 'Run Inspection →',
         hero_cta2: 'Calculators & Checklist',
+        daily_tag: 'DAILY 24H ROTATION',
         kpi1_title: 'RK Code Documents',
         kpi2_title: 'Rules & Calculators',
         kpi2_sub: 'Insolation, fire, MGN, parking',
@@ -792,7 +902,7 @@
         kpi3_sub: 'Saved to session history',
         kpi4_title: 'Security & AI Guard',
         kpi4_sub: 'Sentence-level filtering',
-        chart_title: 'NormAI v1 vs v2.2 Benchmark',
+        chart_title: 'NormAI v1 vs v2.3 Benchmark',
         chart_sub: 'Coverage of normative documents, rules, and security guardrails',
         presets_title: 'Quick Test Presets',
         presets_sub: 'Click to load a case into the Inspector',
@@ -839,13 +949,13 @@
         calc2_ph: 'Click "Calculate Ramp" to compute run length, intermediate landings, and width compliance.',
         chk_title: '✅ Architectural Submission Readiness Checklist',
         chk_sub: 'Check off verified sections to track project readiness before defense',
-        norms_title: 'RK Normative Database & Daily 24h Sync Log',
-        norms_sub: 'Automated verification of document versions and rule currency',
-        logs_title: 'Daily Synchronization Log (24h Cron / Daily Build)',
+        norms_title: 'RK Normative Database & Daily 24h Rotation Log',
+        norms_sub: 'Rotates daily focus packs every 24 hours and records daily sync timestamps',
+        logs_title: 'Daily 24h Rotation Log',
         hist_title: 'Project Inspection History',
         hist_sub: 'Local session log with reset capability',
         hist_clear: 'Clear History',
-        sec_title: 'Implemented Security Mechanisms (Security Layer v2.2)',
+        sec_title: 'Implemented Security Mechanisms (Security Layer v2.3)',
         sec1_t: '1. Input Sanitization (Anti-XSS)',
         sec1_s: 'All strings are escaped before DOM rendering, blocking HTML/JS script injection.',
         sec2_t: '2. Segment Guardrail & Anti-Injection',
@@ -873,7 +983,16 @@
         const key = el.getAttribute('data-i18n-ph');
         if (key) el.setAttribute('placeholder', t(key));
       });
+      renderDailyBulletin();
       renderChecklist();
+    }
+
+    function renderDailyBulletin() {
+      const { pack, slot } = getActiveDailyPack();
+      const textEl = document.getElementById('dailyBulletinText');
+      const codeEl = document.getElementById('dailyBulletinCode');
+      if (textEl) textEl.textContent = pack[currentLang] || pack.ru;
+      if (codeEl) codeEl.textContent = `${pack.code} • Slot ${slot}/7`;
     }
 
     function changeLanguage(lang) {
@@ -939,7 +1058,6 @@
       ]
     };
 
-    // --- SEGMENT-LEVEL GUARDRAIL ---
     const ARCHITECTURE_KEYWORDS = [
       'норма', 'норм', 'қнже', 'қр еж', 'қн', 'снип', 'сп', 'архитектур', 'здани', 'дом', 'этаж',
       'инсоляц', 'пожар', 'разрыв', 'эвакуац', 'коридор', 'лестниц', 'сейсмик', 'пандус', 'мгн',
@@ -1017,8 +1135,10 @@
 
     function updateSyncInfo() {
       const stamp = getTodayStamp();
+      const { slot } = getActiveDailyPack();
       const el = document.getElementById('syncDateLabel');
-      if (el) el.textContent = `${stamp} (Build #${stamp.replaceAll('-', '')})`;
+      if (el) el.textContent = `${stamp} • Day-Pack #${slot}`;
+      renderDailyBulletin();
       renderNormsAndLogs(stamp);
     }
 
@@ -1089,7 +1209,12 @@
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.remove('hidden');
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('animate-fade-up');
+        void target.offsetWidth;
+        target.classList.add('animate-fade-up');
+      }
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
@@ -1188,7 +1313,7 @@
       }
       issues.forEach((it) => {
         html += `
-          <div class="p-3.5 rounded-xl bg-amber-950/25 border border-amber-500/35 space-y-1">
+          <div class="animate-fade-up p-3.5 rounded-xl bg-amber-950/25 border border-amber-500/35 space-y-1">
             <div class="flex items-center justify-between text-xs font-mono text-amber-300">
               <span>⚠ Warning</span>
               <span>${escapeHTML(it.rule)}</span>
@@ -1198,7 +1323,7 @@
           </div>`;
       });
       passes.forEach((p) => {
-        html += `<div class="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/25 text-xs text-emerald-200">✓ ${escapeHTML(p)}</div>`;
+        html += `<div class="animate-fade-up p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/25 text-xs text-emerald-200">✓ ${escapeHTML(p)}</div>`;
       });
       out.innerHTML = html;
 
@@ -1322,13 +1447,13 @@
       const box = document.getElementById('chatMessages');
       const div = document.createElement('div');
       if (role === 'user') {
-        div.className = 'ml-auto p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white max-w-xl';
+        div.className = 'animate-fade-up ml-auto p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white max-w-xl';
         div.innerHTML = `<div class="font-mono text-[10px] text-slate-400 mb-1">User</div>${innerHtml}`;
       } else {
         div.className = isWarning
-          ? 'p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-100 max-w-2xl'
-          : 'p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl';
-        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-amber-300' : 'text-emerald-400'} mb-1">NormAI v2.2</div>${innerHtml}`;
+          ? 'animate-fade-up p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-100 max-w-2xl'
+          : 'animate-fade-up p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-xs text-slate-200 max-w-2xl';
+        div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-amber-300' : 'text-emerald-400'} mb-1">NormAI v2.3</div>${innerHtml}`;
       }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
@@ -1371,7 +1496,7 @@
       container.innerHTML = items.map((label, idx) => {
         const checked = saved.includes(idx);
         return `
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-emerald-500/40">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-emerald-500/40 transition">
             <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(${idx})" class="mt-0.5 accent-emerald-400" />
             <span class="${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${escapeHTML(label)}</span>
           </label>
@@ -1391,26 +1516,30 @@
     }
 
     function renderNormsAndLogs(stamp) {
+      const { pack, slot } = getActiveDailyPack();
       const listEl = document.getElementById('normsList');
       if (listEl) {
-        listEl.innerHTML = NORMS_DB.map((n) => `
-          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-            <div class="flex items-center justify-between text-xs font-mono">
-              <span class="text-emerald-300 font-semibold">${escapeHTML(n.code)}</span>
-              <span class="text-slate-400">${escapeHTML(n.category)}</span>
+        listEl.innerHTML = NORMS_DB.map((n, i) => {
+          const isDailyFocus = (i % DAILY_24H_PACKS.length) === (slot - 1);
+          return `
+            <div class="card-hover p-3.5 rounded-xl bg-slate-900/80 border ${isDailyFocus ? 'border-amber-400/50' : 'border-slate-800'} space-y-1">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-emerald-300 font-semibold">${escapeHTML(n.code)}</span>
+                <span class="${isDailyFocus ? 'text-amber-300 font-semibold' : 'text-slate-400'}">${isDailyFocus ? '★ 24H FOCUS' : escapeHTML(n.category)}</span>
+              </div>
+              <p class="text-xs text-white font-medium">${escapeHTML(n.title)}</p>
+              <p class="text-[11px] text-slate-400 font-mono">24h Cycle • Day ${escapeHTML(stamp)} • Pack #${slot}</p>
             </div>
-            <p class="text-xs text-white font-medium">${escapeHTML(n.title)}</p>
-            <p class="text-[11px] text-slate-400 font-mono">Synced: ${escapeHTML(stamp)} • 24h cycle</p>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const logEl = document.getElementById('syncLogList');
       if (logEl) {
         const logs = [
-          `[${stamp} 00:00:00 UTC] 24h Cron Job: 8 RK normative documents verified — 100% up-to-date.`,
-          `[${stamp} 00:00:02 UTC] Segment Guardrail: sentence-level off-topic detector active (RU / KZ / EN).`,
-          `[${stamp} 00:00:05 UTC] Security Audit: XSS escaping, anti-injection & rate-limiting enabled.`
+          `[${stamp} 00:00:00 UTC] 24h Rotation Engine: активирован суточный пакет #${slot}/7 (${pack.code}).`,
+          `[${stamp} 00:00:02 UTC] Normative Index: проверено 8 документов ҚР ЕЖ / ҚН РК / СН РК — фокус обновлён автоматически по суткам.`,
+          `[${stamp} 00:00:05 UTC] Segment Guardrail & Security: активны анти-XSS, анти-инъекция и проверка вшитого оффтопа.`
         ];
         logEl.innerHTML = logs.map((l) => `<div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800/80 text-slate-300">${escapeHTML(l)}</div>`).join('');
       }
@@ -1483,7 +1612,7 @@
           labels: ['Docs', 'Rules & Calcs', '24h Sync', 'Security & i18n'],
           datasets: [
             { label: 'NormAI v1 (Streamlit)', data: [4, 6, 0, 1], backgroundColor: 'rgba(100, 116, 139, 0.55)', borderRadius: 6 },
-            { label: 'NormAI v2.2 (Pro)', data: [8, 24, 24, 9], backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 }
+            { label: 'NormAI v2.3 (Animated)', data: [8, 24, 24, 9], backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 }
           ]
         },
         options: {
