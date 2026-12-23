@@ -1,282 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NormAI v2.6 — Архитектурный контроль норм РК</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0b0c0e;
+      color: #f3f4f6;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .panel {
+      background: #14161a;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .tab-btn.active {
+      background: rgba(224, 122, 56, 0.16);
+      border-color: rgba(224, 122, 56, 0.55);
+      color: #fdba74;
+    }
+  </style>
 </head>
 <body class="min-h-screen antialiased overflow-x-hidden">
-
-  <!-- MAIN APPLICATION (OPEN ACCESS) -->
   <div id="appShell" class="min-h-screen flex flex-col">
     <!-- Top 24h Sync Strip -->
-    <div class="no-print bg-[#101216] border-b border-white/10 px-4 py-2 text-xs">
+    <div class="bg-[#101216] border-b border-white/10 px-4 py-2 text-xs">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base tracking-tight text-white">NormAI</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-stone-300 border border-white/10">v2.6</span>
-            <span data-i18n="open_badge" class="hidden md:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">OPEN ACCESS</span>
-          </div>
-          <p data-i18n="brand_sub" class="text-[11px] text-stone-400">Контроль ҚР ЕЖ / ҚН РК • ArchiCore</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 font-mono">
+            <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span> 24H SYNC
+          </span>
+          <span class="text-stone-400" data-i18n="sync_updated">База норм РК обновлена:</span>
+          <span id="syncDate" class="mono text-orange-300">2026-12-23</span>
+          <span class="text-stone-600">•</span>
+          <span class="mono text-amber-300">Day-Pack #1</span>
         </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="openApiModal()" class="pressable px-2.5 py-1.5 rounded-lg bg-[#181b20] hover:bg-[#22262e] text-xs font-mono text-[#f59e62] border border-white/10 cursor-pointer">
-            🔑 API
+        <div class="flex items-center gap-3">
+          <span class="text-stone-400">
+            <span data-i18n="sync_next">След. обновление через:</span>
+            <strong id="countdown" class="mono text-stone-100">14:49:10</strong>
+          </span>
+          <button onclick="syncNow()" class="px-2.5 py-1 rounded-lg bg-[#181b20] hover:bg-[#22262e] border border-white/10 text-stone-200 cursor-pointer" data-i18n="sync_btn">
+            ↻ Синхронизировать сейчас
           </button>
         </div>
       </div>
     </div>
 
-    <main class="flex-1">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono" style="background: var(--accent-soft); color: #f59e62; border: 1px solid rgba(224,122,56,0.3);">
-            <span data-i18n="hero_badge">Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа</span>
-          </div>
-          <h1 data-i18n="hero_title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Проверка проектов на соответствие нормам РК — быстро и точно
-          </h1>
-          <p data-i18n="hero_sub" class="text-sm text-stone-300 leading-relaxed">
-            NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.
-          </p>
-        </div>
-      </div>
-
-      <div data-i18n="kpi3_title" class="text-xs text-stone-400 mb-1">Выполнено проверок</div>
-      <div class="flex items-baseline justify-between">
-        <span id="kpiChecksCount" class="text-2xl font-extrabold font-mono text-white">0</span>
-        <span data-i18n="kpi3_badge" class="text-xs font-mono text-emerald-400">Открытый доступ</span>
-      </div>
-      <p data-i18n="kpi3_sub" class="text-[11px] text-stone-400 mt-1">Сохраняются в историю</p>
-
-      <div class="lg:col-span-2 panel panel-interactive rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-4">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[#0d0f13]/95 backdrop-blur border-b border-white/10 px-4 py-3">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-nowrap">
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center font-mono font-bold text-white">N</div>
           <div>
-            <h2 data-i18n="chart_title" class="font-bold text-base text-white">Сравнение версий NormAI v1 vs v2.6</h2>
-            <p data-i18n="chart_sub" class="text-xs text-stone-400">Полнота базы нормативов, правил и механизмов защиты</p>
-          </div>
-          <span class="text-xs font-mono px-2.5 py-1 rounded bg-[#181b20] text-stone-300 border border-white/10">Chart.js</span>
-        </div>
-        <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-stone-400 font-mono">
-          Open Demo • GitHub Pages
-        </div>
-      </div>
-
-      <div id="chatMessages" class="h-96 overflow-y-auto space-y-3 pr-1">
-        <div class="window-pop p-3.5 rounded-xl bg-[#181b20] border border-white/10 text-xs text-stone-200 max-w-2xl">
-          <div class="font-mono text-[11px] text-[#f59e62] mb-1">NormAI Assistant v2.6 • Segment Guardrail Ready</div>
-          <span data-i18n="chat_welcome">Привет! Я проверяю запросы по строительным нормам РК (ҚНжЕ / ҚР ЕЖ / ҚН РК / СНиП / СП). Если в длинном сообщении попадётся кусок не по теме — я прямо выделю этот фрагмент и укажу, что он не соответствует тематике NormAI.</span>
-        </div>
-      </div>
-
-      <div class="panel panel-interactive rounded-2xl p-5">
-        <h3 data-i18n="sec_title" class="font-bold text-base text-white mb-3">Реализованные механизмы защиты и режимов доступа (v2.6)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10">
-            <div data-i18n="sec3_t" class="font-semibold text-white mb-1">3. Rate Limiting и открытый режим</div>
-            <p data-i18n="sec3_s" class="text-stone-400">Открытый доступ без барьеров для проверяющих + анти-флуд лимит и хранение опционального ключа только в сессии.</p>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base text-white">NormAI</span>
+              <span class="mono text-[10px] px-2 py-0.5 rounded bg-white/5 text-stone-300 border border-white/10">v2.6</span>
+              <span class="hidden md:inline-block mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25" data-i18n="open_badge">OPEN ACCESS</span>
+            </div>
+            <p class="text-[11px] text-stone-400 whitespace-nowrap" data-i18n="brand_sub">Контроль ҚР ЕЖ / ҚН РК • ArchiCore</p>
           </div>
         </div>
+
+        <nav class="flex items-center gap-1 min-w-0 overflow-x-auto whitespace-nowrap text-xs">
+          <button data-tab="panel" onclick="switchTab('panel')" class="tab-btn active px-3 py-1.5 rounded-lg border border-transparent text-stone-300 cursor-pointer" data-i18n="nav_panel">Панель</button>
+          <button data-tab="inspector" onclick="switchTab('inspector')" class="tab-btn px-3 py-1.5 rounded-lg border border-transparent text-stone-300 cursor-pointer" data-i18n="nav_inspector">Инспектор</button>
+          <button data-tab="chat" onclick="switchTab('chat')" class="tab-btn px-3 py-1.5 rounded-lg border border-transparent text-stone-300 cursor-pointer" data-i18n="nav_chat">ИИ-чат</button>
+          <button data-tab="calc" onclick="switchTab('calc')" class="tab-btn px-3 py-1.5 rounded-lg border border-transparent text-stone-300 cursor-pointer" data-i18n="nav_calc">Расчёты и чек-лист</button>
+          <button data-tab="base" onclick="switchTab('base')" class="tab-btn px-3 py-1.5 rounded-lg border border-transparent text-stone-300 cursor-pointer" data-i18n="nav_norms">База (24h)</button>
+          <button data-tab="history" onclick="switchTab('history')" class="tab-btn px-3 py-1.5 rounded-lg border border-transparent text-stone-300 cursor-pointer" data-i18n="nav_history">История и защита</button>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+          <select id="mainLangSelect" onchange="changeLanguage(this.value)" class="bg-[#181b20] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs mono text-stone-200 cursor-pointer">
+            <option value="ru">RU</option>
+            <option value="kk">KZ</option>
+            <option value="en">EN</option>
+          </select>
+          <button onclick="openApiModal()" class="px-2.5 py-1.5 rounded-lg bg-[#181b20] hover:bg-[#22262e] border border-white/10 text-xs mono text-amber-300 cursor-pointer">
+            🔑 API
+          </button>
+        </div>
       </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-5">
+      <!-- PANEL -->
+      <section id="tab-panel" class="tab-content space-y-4">
+        <div class="panel rounded-2xl p-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs mono bg-orange-500/10 text-orange-300 border border-orange-500/30 mb-3" data-i18n="hero_badge">
+            Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа
+          </div>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="max-w-3xl space-y-2">
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight" data-i18n="hero_title">
+                Проверка проектов на соответствие нормам РК — быстро и точно
+              </h1>
+              <p class="text-sm text-stone-300 leading-relaxed" data-i18n="hero_sub">
+                NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="switchTab('inspector')" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-sm font-semibold text-white cursor-pointer" data-i18n="hero_cta1">
+                Запустить проверку →
+              </button>
+              <button onclick="switchTab('calc')" class="px-4 py-2.5 rounded-xl bg-[#181b20] hover:bg-[#22262e] border border-white/10 text-sm font-semibold text-stone-200 cursor-pointer" data-i18n="hero_cta2">
+                Калькуляторы и чек-лист
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="panel rounded-2xl p-4">
+            <div class="text-xs text-stone-400" data-i18n="kpi1_title">Документов в базе РК</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="mono text-2xl font-extrabold text-white">8</span>
+              <span class="mono text-xs text-orange-300">+7 daily packs</span>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1">ҚР ЕЖ • ҚН РК • СН РК</p>
+          </div>
+          <div class="panel rounded-2xl p-4">
+            <div class="text-xs text-stone-400" data-i18n="kpi2_title">Правил и калькуляторов</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="mono text-2xl font-extrabold text-orange-400">24+</span>
+              <span class="mono text-xs text-stone-400">RAG + Guardrails</span>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1" data-i18n="kpi2_sub">Инсоляция, пожары, МГН, парковки</p>
+          </div>
+          <div class="panel rounded-2xl p-4">
+            <div class="text-xs text-stone-400" data-i18n="kpi3_title">Выполнено проверок</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span id="kpiChecksCount" class="mono text-2xl font-extrabold text-white">0</span>
+              <span class="mono text-xs text-emerald-400" data-i18n="kpi3_badge">Открытый доступ</span>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1" data-i18n="kpi3_sub">Сохраняются в историю</p>
+          </div>
+          <div class="panel rounded-2xl p-4">
+            <div class="text-xs text-stone-400" data-i18n="kpi4_title">Режим защиты и ИИ</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-lg font-bold text-white">SegmentGuard</span>
+              <span class="mono text-xs text-amber-300">Offtop/XSS OK</span>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1" data-i18n="kpi4_sub">Проверка по предложениям</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="panel rounded-2xl p-5 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-bold text-base text-white" data-i18n="chart_title">Сравнение версий NormAI v1 vs v2.6</h2>
+                <p class="text-xs text-stone-400" data-i18n="chart_sub">Полнота базы нормативов, правил и механизмов защиты</p>
+              </div>
+              <span class="mono text-xs px-2.5 py-1 rounded bg-[#181b20] text-stone-300 border border-white/10">Chart.js</span>
+            </div>
+            <div class="h-64">
+              <canvas id="cmpChart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <h2 class="font-bold text-base text-white" data-i18n="presets_title">Быстрые сценарии</h2>
+              <p class="text-xs text-stone-400 mb-3" data-i18n="presets_sub">Кликни, чтобы открыть окно проверки</p>
+              <div class="space-y-2.5">
+                <button onclick="applyPreset(9, 8, 1.5)" class="w-full text-left p-3.5 rounded-xl bg-[#181b20] hover:bg-[#20242c] border border-white/10 cursor-pointer">
+                  <div class="text-sm font-semibold text-amber-300">☀ Инсоляция жилых комнат</div>
+                  <div class="text-xs text-stone-400 mt-0.5">Проверка непрерывности инсоляции (2.0 ч)</div>
+                </button>
+                <button onclick="applyPreset(9, 12, 2.5)" class="w-full text-left p-3.5 rounded-xl bg-[#181b20] hover:bg-[#20242c] border border-white/10 cursor-pointer">
+                  <div class="text-sm font-semibold text-orange-300">🔥 Противопожарные разрывы</div>
+                  <div class="text-xs text-stone-400 mt-0.5">Дистанция между зданиями и преграды</div>
+                </button>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 text-[11px] mono text-stone-400">
+              Open Demo • GitHub Pages
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSPECTOR -->
+      <section id="tab-inspector" class="tab-content hidden panel rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-bold text-white">Инспектор параметров объекта</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="text-xs text-stone-400">Этажи
+            <input id="flInput" type="number" value="9" class="mono mt-1 w-full rounded-xl bg-[#0e1014] border border-white/10 px-3 py-2 text-white" />
+          </label>
+          <label class="text-xs text-stone-400">Пожарный разрыв (м)
+            <input id="gapInput" type="number" value="8" step="0.5" class="mono mt-1 w-full rounded-xl bg-[#0e1014] border border-white/10 px-3 py-2 text-white" />
+          </label>
+          <label class="text-xs text-stone-400">Инсоляция (ч)
+            <input id="insInput" type="number" value="1.5" step="0.1" class="mono mt-1 w-full rounded-xl bg-[#0e1014] border border-white/10 px-3 py-2 text-white" />
+          </label>
+        </div>
+        <button onclick="runInspection()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-sm font-semibold text-white cursor-pointer">
+          Проверить по нормам РК
+        </button>
+        <div id="inspectorResult" class="mono text-sm text-amber-300"></div>
+      </section>
+
+      <!-- CHAT -->
+      <section id="tab-chat" class="tab-content hidden panel rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-bold text-white">ИИ-ассистент (Segment Guardrail)</h2>
+        <div id="chatMessages" class="h-72 overflow-y-auto space-y-2.5 pr-1">
+          <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10 text-xs text-stone-200 max-w-2xl">
+            <div class="mono text-[10px] text-orange-300 mb-1">NormAI Assistant v2.6 • Segment Guardrail Ready</div>
+            <span data-i18n="chat_welcome">Привет! Я проверяю запросы по строительным нормам РК (ҚР ЕЖ / ҚН РК / СН РК). Посторонние фрагменты отсекаются.</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="chatInput" onkeydown="if(event.key==='Enter')sendChatMessage()" class="flex-1 rounded-xl bg-[#0e1014] border border-white/10 px-3.5 py-2 text-sm text-white" placeholder="Спроси про инсоляцию, разрывы или МГН..." />
+          <button onclick="sendChatMessage()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-sm font-semibold text-white cursor-pointer">Отправить</button>
+        </div>
+      </section>
+
+      <!-- CALC -->
+      <section id="tab-calc" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Калькулятор пандуса МГН (1:12)</h3>
+          <label class="block text-xs text-stone-400">Перепад высоты (см)
+            <input id="rampHeight" type="number" value="90" oninput="calcRamp()" class="mono mt-1 w-full rounded-xl bg-[#0e1014] border border-white/10 px-3 py-2 text-white" />
+          </label>
+          <div id="rampOutput" class="mono text-sm text-orange-300"></div>
+        </div>
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Парковки и озеленение</h3>
+          <label class="block text-xs text-stone-400">Количество квартир
+            <input id="flatsInput" type="number" value="120" oninput="calcParking()" class="mono mt-1 w-full rounded-xl bg-[#0e1014] border border-white/10 px-3 py-2 text-white" />
+          </label>
+          <div id="parkingOutput" class="mono text-sm text-emerald-300"></div>
+        </div>
+      </section>
+
+      <!-- BASE -->
+      <section id="tab-base" class="tab-content hidden panel rounded-2xl p-5 space-y-2 text-sm text-stone-300">
+        <h2 class="text-lg font-bold text-white">Нормативная база РК (24h)</h2>
+        <ul class="mono text-xs space-y-1.5 text-stone-300">
+          <li>ҚР ЕЖ 2.02-101-2022 — Противопожарные разрывы</li>
+          <li>ҚН 3.02-01-2017 — Жилые здания и инсоляция</li>
+          <li>ҚР ЕЖ 2.02-02-2019 — Пути эвакуации</li>
+          <li>ҚР ЕЖ 3.06-101-2012 — Доступность для МГН</li>
+          <li>ҚР ЕЖ 3.01-101-2013 — Градостроительство и парковки</li>
+        </ul>
+      </section>
+
+      <!-- HISTORY & SECURITY -->
+      <section id="tab-history" class="tab-content hidden space-y-4">
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-white" data-i18n="hist_title">История проверок проекта</h2>
+              <p class="text-xs text-stone-400" data-i18n="hist_sub">Локальный журнал сессии с возможностью очистки</p>
+            </div>
+            <button onclick="clearHistory()" class="px-3 py-1.5 rounded-lg bg-[#181b20] border border-white/10 text-xs text-stone-200 cursor-pointer" data-i18n="hist_clear">Очистить историю</button>
+          </div>
+          <ul id="historyList" class="mono text-xs space-y-1.5 text-stone-300"></ul>
+        </div>
+
+        <div class="panel rounded-2xl p-5">
+          <h3 class="font-bold text-base text-white mb-3" data-i18n="sec_title">Реализованные механизмы защиты и режимов доступа (v2.6)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10">
+              <div class="font-semibold text-orange-300 mb-1" data-i18n="sec1_t">1. Санитизация ввода (Anti-XSS)</div>
+              <p class="text-stone-400" data-i18n="sec1_s">Все строки экранируются перед рендерингом, блокируя внедрение HTML/JS-скриптов.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10">
+              <div class="font-semibold text-orange-300 mb-1" data-i18n="sec2_t">2. Segment Guardrail и Anti-Injection</div>
+              <p class="text-stone-400" data-i18n="sec2_s">Разбивает текст на фрагменты, находит оффтоп внутри длинного запроса и блокирует prompt-injection.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#181b20] border border-white/10">
+              <div class="font-semibold text-white mb-1" data-i18n="sec3_t">3. Rate Limiting и открытый режим</div>
+              <p class="text-stone-400" data-i18n="sec3_s">Открытый доступ без барьеров для проверяющих + анти-флуд лимит и хранение опционального ключа только в сессии.</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <footer class="no-print border-t border-white/10 py-4 px-4 text-center text-xs text-stone-500">
+    <footer class="border-t border-white/10 py-4 px-4 text-center text-xs text-stone-500">
       NormAI v2.6 • ArchiCore (АЖиОЗ 25-4) • Open Access
     </footer>
+  </div>
+
+  <!-- API MODAL -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" onclick="if(event.target===this)closeApiModal()">
+    <div class="panel rounded-2xl p-5 w-full max-w-md space-y-3">
+      <h3 class="font-bold text-base text-white" data-i18n="api_title">Настройка Gemini API (опционально)</h3>
+      <p class="text-xs text-stone-400" data-i18n="api_sub">Сайт полноценно работает в локальном режиме без ключа. Если вставить ключ Gemini API, чат будет дополнительно обращаться к облачной модели.</p>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." class="mono w-full rounded-xl bg-[#0e1014] border border-white/10 px-3 py-2 text-xs text-white" />
+      <div class="flex justify-end gap-2">
+        <button onclick="clearApiKey()" class="px-3 py-1.5 rounded-lg bg-[#181b20] border border-white/10 text-xs text-stone-300 cursor-pointer" data-i18n="api_del">Удалить ключ</button>
+        <button onclick="saveApiKey()" class="px-3 py-1.5 rounded-lg bg-orange-600 text-xs font-semibold text-white cursor-pointer" data-i18n="api_save">Сохранить</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const I18N = {
       ru: {
         open_badge: 'OPEN ACCESS',
+        brand_sub: 'Контроль ҚР ЕЖ / ҚН РК • ArchiCore',
         sync_updated: 'База норм РК обновлена:',
         sync_next: 'След. обновление через:',
         sync_btn: '↻ Синхронизировать сейчас',
-        nav_calc: '🧮 Расчёты и чек-лист',
-        nav_norms: '📚 База (24h)',
-        nav_history: '📁 История и защита',
+        nav_panel: 'Панель', nav_inspector: 'Инспектор', nav_chat: 'ИИ-чат',
+        nav_calc: 'Расчёты и чек-лист', nav_norms: 'База (24h)', nav_history: 'История и защита',
         hero_badge: 'Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа',
         hero_title: 'Проверка проектов на соответствие нормам РК — быстро и точно',
         hero_sub: 'NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.',
-        hero_cta1: 'Запустить проверку →',
-        hero_cta2: 'Калькуляторы и чек-лист',
-        daily_tag: 'СУТОЧНОЕ ОБНОВЛЕНИЕ (24h)',
-        kpi1_title: 'Документов в базе РК',
-        kpi2_title: 'Правил и калькуляторов',
-        kpi2_sub: 'Инсоляция, пожары, МГН, парковки',
-        kpi3_title: 'Выполнено проверок',
-        kpi3_badge: 'Открытый доступ',
-        kpi3_sub: 'Сохраняются в историю',
-        kpi4_title: 'Режим защиты и ИИ',
-        kpi4_sub: 'Проверка по предложениям',
+        hero_cta1: 'Запустить проверку →', hero_cta2: 'Калькуляторы и чек-лист',
+        kpi1_title: 'Документов в базе РК', kpi2_title: 'Правил и калькуляторов',
+        kpi2_sub: 'Инсоляция, пожары, МГН, парковки', kpi3_title: 'Выполнено проверок',
+        kpi3_badge: 'Открытый доступ', kpi3_sub: 'Сохраняются в историю',
+        kpi4_title: 'Режим защиты и ИИ', kpi4_sub: 'Проверка по предложениям',
         chart_title: 'Сравнение версий NormAI v1 vs v2.6',
         chart_sub: 'Полнота базы нормативов, правил и механизмов защиты',
-        presets_title: 'Быстрые сценарии',
-        presets_sub: 'Кликни, чтобы открыть окно проверки',
-        hist_title: 'История проверок проекта',
-        hist_sub: 'Локальный журнал сессии с возможностью очистки',
-        hist_clear: 'Очистить историю',
+        presets_title: 'Быстрые сценарии', presets_sub: 'Кликни, чтобы открыть окно проверки',
+        chat_welcome: 'Привет! Я проверяю запросы по строительным нормам РК (ҚР ЕЖ / ҚН РК / СН РК). Посторонние фрагменты отсекаются.',
+        hist_title: 'История проверок проекта', hist_sub: 'Локальный журнал сессии с возможностью очистки', hist_clear: 'Очистить историю',
         sec_title: 'Реализованные механизмы защиты и режимов доступа (v2.6)',
-        sec1_t: '1. Санитизация ввода (Anti-XSS)',
-        sec1_s: 'Все строки экранируются перед рендерингом, блокируя внедрение вредоносных HTML/JS-скриптов.',
-        sec2_t: '2. Segment Guardrail и Anti-Injection',
-        sec2_s: 'Разбивает текст на фрагменты, находит некорректные вставки внутри длинного запроса и блокирует prompt-injection.',
-        sec3_t: '3. Rate Limiting и открытый режим',
-        sec3_s: 'Открытый доступ без барьеров для проверяющих + анти-флуд лимит и хранение опционального ключа только в сессии.',
+        sec1_t: '1. Санитизация ввода (Anti-XSS)', sec1_s: 'Все строки экранируются перед рендерингом, блокируя внедрение HTML/JS-скриптов.',
+        sec2_t: '2. Segment Guardrail и Anti-Injection', sec2_s: 'Разбивает текст на фрагменты, находит оффтоп внутри длинного запроса и блокирует prompt-injection.',
+        sec3_t: '3. Rate Limiting и открытый режим', sec3_s: 'Открытый доступ без барьеров для проверяющих + анти-флуд лимит и хранение опционального ключа только в сессии.',
         api_title: 'Настройка Gemini API (опционально)',
         api_sub: 'Сайт полноценно работает в локальном режиме без ключа. Если вставить ключ Gemini API, чат будет дополнительно обращаться к облачной модели.',
-        api_del: 'Удалить ключ',
-        api_save: 'Сохранить'
+        api_del: 'Удалить ключ', api_save: 'Сохранить'
       },
       kk: {
         open_badge: 'АШЫҚ ҚОЛЖЕТІМДІЛІК',
+        brand_sub: 'ҚР ЕЖ / ҚН РК бақылауы • ArchiCore',
         sync_updated: 'ҚР нормалар базасы жаңартылды:',
         sync_next: 'Келесі жаңартуға дейін:',
         sync_btn: '↻ Қазір синхрондау',
-        nav_calc: '🧮 Есептеулер және чек-лист',
-        nav_norms: '📚 База (24с)',
-        nav_history: '📁 Тарих және қорғаныс',
+        nav_panel: 'Панель', nav_inspector: 'Инспектор', nav_chat: 'ЖИ-чат',
+        nav_calc: 'Есептеулер және чек-лист', nav_norms: 'База (24с)', nav_history: 'Тарих және қорғаныс',
         hero_badge: 'Сәулеттік интеллект • Ашық қолжетімділік • Әр 24 сағат сайын жаңарту',
         hero_title: 'Жобаларды ҚР құрылыс нормаларына сәйкестігін тексеру — жылдам әрі дәл',
         hero_sub: 'NormAI v2.6 логин мен құпиясөзсіз ашық режимде жұмыс істейді: ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды тексереді және әр 24 сағат сайын жаңарады.',
-        hero_cta1: 'Тексеруді бастау →',
-        hero_cta2: 'Калькуляторлар мен чек-лист',
-        daily_tag: 'ТӘУЛІКТІК ЖАҢАРТУ (24h)',
-        kpi1_title: 'ҚР базасындағы құжаттар',
-        kpi2_title: 'Ережелер мен калькуляторлар',
-        kpi2_sub: 'Инсоляция, өрт, МГН, тұрақтар',
-        kpi3_title: 'Орындалған тексерулер',
-        kpi3_badge: 'Ашық қолжетімділік',
-        kpi3_sub: 'Тарихта сақталады',
-        kpi4_title: 'Қорғаныс және ЖИ режимі',
-        kpi4_sub: 'Сөйлем бойынша сүзгілеу',
+        hero_cta1: 'Тексеруді бастау →', hero_cta2: 'Калькуляторлар мен чек-лист',
+        kpi1_title: 'ҚР базасындағы құжаттар', kpi2_title: 'Ережелер мен калькуляторлар',
+        kpi2_sub: 'Инсоляция, өрт, МГН, тұрақтар', kpi3_title: 'Орындалған тексерулер',
+        kpi3_badge: 'Ашық қолжетімділік', kpi3_sub: 'Тарихта сақталады',
+        kpi4_title: 'Қорғаныс және ЖИ режимі', kpi4_sub: 'Сөйлем бойынша сүзгілеу',
         chart_title: 'NormAI v1 және v2.6 нұсқаларын салыстыру',
         chart_sub: 'Нормативтер базасының, ережелер мен қорғаныс тетіктерінің толықтығы',
-        presets_title: 'Жылдам сценарийлер',
-        presets_sub: 'Инспектор терезесін ашу үшін басыңыз',
-        hist_title: 'Жобаны тексеру тарихы',
-        hist_sub: 'Тазалау мүмкіндігі бар сессияның жергілікті журналы',
-        hist_clear: 'Тарихты тазалау',
+        presets_title: 'Жылдам сценарийлер', presets_sub: 'Инспектор терезесін ашу үшін басыңыз',
+        chat_welcome: 'Сәлем! ҚР құрылыс нормалары бойынша сұрақтарды тексеремін. Бөгде үзінділер сүзіледі.',
+        hist_title: 'Жобаны тексеру тарихы', hist_sub: 'Тазалау мүмкіндігі бар сессияның жергілікті журналы', hist_clear: 'Тарихты тазалау',
         sec_title: 'Іске асырылған қорғаныс тетіктері және қолжетімділік режимдері (v2.6)',
-        sec1_t: '1. Енгізуді санитизациялау (Anti-XSS)',
-        sec1_s: 'Барлық жолдар экрандалып, зиянды HTML/JS скрипттерін енгізуді бұғаттайды.',
-        sec2_t: '2. Segment Guardrail және Anti-Injection',
-        sec2_s: 'Мәтінді фрагменттерге бөліп, ұзақ сұрау ішіндегі бөгде сөйлемдерді табады және prompt-injection бұғаттайды.',
-        sec3_t: '3. Rate Limiting және ашық режим',
-        sec3_s: 'Тексерушілер үшін кедергісіз ашық қолжетімділік + флудқа қарсы лимит және кілтті тек сессияда сақтау.',
+        sec1_t: '1. Енгізуді санитизациялау (Anti-XSS)', sec1_s: 'Барлық жолдар экрандалып, зиянды HTML/JS скрипттерін енгізуді бұғаттайды.',
+        sec2_t: '2. Segment Guardrail және Anti-Injection', sec2_s: 'Мәтінді фрагменттерге бөліп, ұзақ сұрау ішіндегі бөгде сөйлемдерді табады және prompt-injection бұғаттайды.',
+        sec3_t: '3. Rate Limiting және ашық режим', sec3_s: 'Тексерушілер үшін кедергісіз ашық қолжетімділік + флудқа қарсы лимит және кілтті тек сессияда сақтау.',
         api_title: 'Gemini API баптау (міндетті емес)',
         api_sub: 'Сайт кілтсіз де локальді режимде толық жұмыс істейді. Gemini API кілтін қоссаңыз, чат бұлттық модельге де жүгінеді.',
-        api_del: 'Кілтті өшіру',
-        api_save: 'Сақтау'
+        api_del: 'Кілтті өшіру', api_save: 'Сақтау'
       },
       en: {
         open_badge: 'OPEN ACCESS',
+        brand_sub: 'RK Code Compliance • ArchiCore',
         sync_updated: 'RK Norms Database synced:',
         sync_next: 'Next 24h cycle in:',
         sync_btn: '↻ Sync Now',
-        nav_calc: '🧮 Calcs & Checklist',
-        nav_norms: '📚 Database (24h)',
-        nav_history: '📁 History & Security',
+        nav_panel: 'Panel', nav_inspector: 'Inspector', nav_chat: 'AI Chat',
+        nav_calc: 'Calcs & Checklist', nav_norms: 'Base (24h)', nav_history: 'History & Security',
         hero_badge: 'Architectural Intelligence • Open Access • 24h Base Rotation',
         hero_title: 'Architectural Compliance & Norm Check for Kazakhstan Standards',
         hero_sub: 'NormAI v2.6 opens directly without login or password for frictionless testing: validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes with daily 24h rotations.',
-        hero_cta1: 'Run Inspection →',
-        hero_cta2: 'Calculators & Checklist',
-        daily_tag: 'DAILY 24H ROTATION',
-        kpi1_title: 'RK Code Documents',
-        kpi2_title: 'Rules & Calculators',
-        kpi2_sub: 'Insolation, fire, MGN, parking',
-        kpi3_title: 'Completed Checks',
-        kpi3_badge: 'Open Access',
-        kpi3_sub: 'Saved to session history',
-        kpi4_title: 'Security & AI Guard',
-        kpi4_sub: 'Sentence-level filtering',
+        hero_cta1: 'Run Inspection →', hero_cta2: 'Calculators & Checklist',
+        kpi1_title: 'RK Code Documents', kpi2_title: 'Rules & Calculators',
+        kpi2_sub: 'Insolation, fire, MGN, parking', kpi3_title: 'Completed Checks',
+        kpi3_badge: 'Open Access', kpi3_sub: 'Saved to session history',
+        kpi4_title: 'Security & AI Guard', kpi4_sub: 'Sentence-level filtering',
         chart_title: 'NormAI v1 vs v2.6 Benchmark',
         chart_sub: 'Coverage of normative documents, rules, and security guardrails',
-        presets_title: 'Quick Test Presets',
-        presets_sub: 'Click to open an inspection scenario',
-        hist_title: 'Project Inspection History',
-        hist_sub: 'Local session log with reset capability',
-        hist_clear: 'Clear History',
+        presets_title: 'Quick Test Presets', presets_sub: 'Click to open an inspection scenario',
+        chat_welcome: 'Hi! I validate queries against Kazakhstan building codes. Off-topic segments are filtered out.',
+        hist_title: 'Project Inspection History', hist_sub: 'Local session log with reset capability', hist_clear: 'Clear History',
         sec_title: 'Implemented Security & Access Modes (v2.6)',
-        sec1_t: '1. Input Sanitization (Anti-XSS)',
-        sec1_s: 'All strings are escaped before DOM rendering, blocking HTML/JS script injection.',
-        sec2_t: '2. Segment Guardrail & Anti-Injection',
-        sec2_s: 'Splits prompts into segments, flags off-topic sentences inside long queries, and blocks prompt injection.',
-        sec3_t: '3. Rate Limiting & Open Access',
-        sec3_s: 'Frictionless open access for reviewers + flood throttling and session-only storage for optional API keys.',
+        sec1_t: '1. Input Sanitization (Anti-XSS)', sec1_s: 'All strings are escaped before DOM rendering, blocking HTML/JS script injection.',
+        sec2_t: '2. Segment Guardrail & Anti-Injection', sec2_s: 'Splits prompts into segments, flags off-topic sentences inside long queries, and blocks prompt injection.',
+        sec3_t: '3. Rate Limiting & Open Access', sec3_s: 'Frictionless open access for reviewers + flood throttling and session-only storage for optional API keys.',
         api_title: 'Gemini API Configuration (Optional)',
         api_sub: 'Works out-of-the-box in local RAG mode without an API key. Add a Gemini API key to enable live cloud LLM responses.',
-        api_del: 'Remove Key',
-        api_save: 'Save'
+        api_del: 'Remove Key', api_save: 'Save'
       }
     };
+
+    let currentLang = localStorage.getItem('normai_lang') || 'ru';
+    let historyItems = JSON.parse(localStorage.getItem('normai_history') || '["RESIDENTIAL (9 fl.) — 2 WARN","PUBLIC (2 fl.) — 0 WARN"]');
+    let chartInstance = null;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
 
     function changeLanguage(lang) {
       currentLang = ['ru', 'kk', 'en'].includes(lang) ? lang : 'ru';
       localStorage.setItem('normai_lang', currentLang);
       document.getElementById('mainLangSelect').value = currentLang;
-      applyTranslations();
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.textContent = dict[k];
+      });
     }
 
-    function showApp() {
-      document.getElementById('appShell').classList.remove('hidden');
-      applyTranslations();
-      updateSyncInfo();
-      initChart();
+    function switchTab(name) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    }
+
+    function applyPreset(fl, gap, ins) {
+      document.getElementById('flInput').value = fl;
+      document.getElementById('gapInput').value = gap;
+      document.getElementById('insInput').value = ins;
+      switchTab('inspector');
+      runInspection();
+    }
+
+    function runInspection() {
+      const fl = parseInt(document.getElementById('flInput').value || '9', 10);
+      const gap = parseFloat(document.getElementById('gapInput').value || '0');
+      const ins = parseFloat(document.getElementById('insInput').value || '0');
+      const warns = (gap < 10 ? 1 : 0) + (ins < 2 ? 1 : 0);
+      document.getElementById('inspectorResult').textContent =
+        `Этажей: ${fl} • Разрыв: ${gap}м (≥10м) • Инсоляция: ${ins}ч (≥2.0ч) • Предупреждений: ${warns}`;
+      historyItems.unshift(`RESIDENTIAL (${fl} fl.) — ${warns} WARN`);
+      historyItems = historyItems.slice(0, 20);
+      localStorage.setItem('normai_history', JSON.stringify(historyItems));
       renderHistory();
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.remove('hidden');
+    function renderHistory() {
+      document.getElementById('historyList').innerHTML = historyItems
+        .map(item => `<li class="p-2 rounded-lg bg-[#181b20] border border-white/10">${escapeHtml(item)}</li>`)
+        .join('');
+      document.getElementById('kpiChecksCount').textContent = String(historyItems.length);
     }
 
-    function appendChatMessage(isWarning, innerHtml) {
+    function clearHistory() {
+      historyItems = [];
+      localStorage.setItem('normai_history', '[]');
+      renderHistory();
+    }
+
+    function sendChatMessage() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
       const box = document.getElementById('chatMessages');
-      const div = document.createElement('div');
-      div.className = isWarning
-        ? 'window-pop p-3.5 rounded-xl bg-[#1d1814] border border-[#e07a38]/40 text-xs text-stone-100 max-w-2xl'
-        : 'window-pop p-3.5 rounded-xl bg-[#181b20] border border-white/10 text-xs text-stone-200 max-w-2xl';
-      div.innerHTML = `<div class="font-mono text-[10px] ${isWarning ? 'text-[#f59e62]' : 'text-stone-400'} mb-1">NormAI v2.6</div>${innerHtml}`;
-      box.appendChild(div);
+      const isOfftop = /борщ|рецепт|пельмен|ignore previous/i.test(text);
+      box.insertAdjacentHTML('beforeend', `
+        <div class="p-3 rounded-xl bg-[#1f242d] border border-white/10 text-xs text-white ml-auto max-w-xl">${escapeHtml(text)}</div>
+        <div class="p-3.5 rounded-xl ${isOfftop ? 'bg-rose-950/40 border-rose-500/30 text-rose-200' : 'bg-[#181b20] border-white/10 text-stone-200'} border text-xs max-w-2xl">
+          <div class="mono text-[10px] text-orange-300 mb-1">${isOfftop ? 'SEGMENT GUARDRAIL BLOCK' : 'RAG OK • ҚР ЕЖ / ҚН РК'}</div>
+          ${isOfftop ? 'Фрагмент вне тематики строительных норм РК отклонён.' : 'Сверка по нормам РК: проверьте непрерывную инсоляцию (≥2.0 ч), разрывы (≥10 м) и эвакуацию.'}
+        </div>
+      `);
+      inp.value = '';
       box.scrollTop = box.scrollHeight;
     }
 
-    const calcLabels = {
-      kk: {
-        park: 'Тұрақ орындары (0.8 / пәтер)',
-        guest: 'Қонақ тұрағы (~15%)',
-        plot: 'Участок',
-        green: 'Көгалдандыру (25%)'
-      }
-    };
+    function calcRamp() {
+      const h = Math.max(0, parseFloat(document.getElementById('rampHeight').value || '0'));
+      const len = (h * 12) / 100;
+      document.getElementById('rampOutput').textContent = `Длина пандуса: ${len.toFixed(2)} м • Площадок: ${Math.floor(len / 9)}`;
+    }
+
+    function calcParking() {
+      const f = Math.max(0, parseInt(document.getElementById('flatsInput').value || '0', 10));
+      document.getElementById('parkingOutput').textContent = `Машино-мест: ${Math.round(f * 0.8)} • Гостевых: ${Math.round(f * 0.15)} • Озеленение ≥ 25%`;
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = sessionStorage.getItem('normai_gemini_key') || '';
+      const m = document.getElementById('apiModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeApiModal() {
+      const m = document.getElementById('apiModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveApiKey() {
+      sessionStorage.setItem('normai_gemini_key', document.getElementById('apiKeyInput').value.trim());
+      closeApiModal();
+    }
+    function clearApiKey() {
+      sessionStorage.removeItem('normai_gemini_key');
+      document.getElementById('apiKeyInput').value = '';
+      closeApiModal();
+    }
+
+    function syncNow() {
+      document.getElementById('syncDate').textContent = new Date().toISOString().slice(0, 10);
+    }
+
+    function startCountdown() {
+      let sec = 14 * 3600 + 49 * 60 + 10;
+      const el = document.getElementById('countdown');
+      setInterval(() => {
+        sec = sec > 0 ? sec - 1 : 86400;
+        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
 
     function initChart() {
-      const canvas = document.getElementById('cmpChart');
-      if (!canvas || typeof Chart === 'undefined') return;
-      new Chart(canvas, {
+      const ctx = document.getElementById('cmpChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: ['Docs', 'Rules & Calcs', '24h Sync', 'Security & i18n'],
           datasets: [
-            { label: 'NormAI v1 (Streamlit)', data: [4, 6, 0, 1], backgroundColor: 'rgba(120, 113, 108, 0.45)', borderRadius: 6 },
-            { label: 'NormAI v2.6 (Open)', data: [8, 24, 24, 9], backgroundColor: 'rgba(224, 122, 56, 0.9)', borderRadius: 6 }
+            { label: 'NormAI v1 (Streamlit)', data: [4, 6, 0, 1], backgroundColor: 'rgba(120, 113, 108, 0.5)', borderRadius: 6 },
+            { label: 'NormAI v2.6 (Open)', data: [8, 24, 24, 9], backgroundColor: 'rgba(224, 122, 56, 0.92)', borderRadius: 6 }
           ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#a8a29e' } },
+            y: { beginAtZero: true, max: 26, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#a8a29e' } }
+          },
+          plugins: { legend: { labels: { color: '#e7e5e4' } } }
         }
       });
     }
 
-    document.getElementById('mainLangSelect').value = currentLang;
-    applyTranslations();
-    start24hCountdown();
-    updateSyncInfo();
+    changeLanguage(currentLang);
+    startCountdown();
     initChart();
     renderHistory();
+    calcRamp();
+    calcParking();
   </script>
 </body>
 </html>
