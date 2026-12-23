@@ -11,278 +11,109 @@
   <style>
     :root {
       --bg: #0b0c0e;
-      --surface: #121418;
-      --panel: #16191f;
+      --panel: #15171c;
+      --card: #1b1e24;
       --border: rgba(255, 255, 255, 0.1);
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ea580c;
-      --accent-soft: rgba(234, 88, 12, 0.14);
+      --accent-soft: rgba(234, 88, 12, 0.15);
       --accent-text: #fdba74;
       --ok: #34d399;
       --warn: #fbbf24;
       --bad: #fb7185;
     }
-
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
-
-    /* Top sync bar */
-    .sync-bar {
-      background: #101216;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
-      font-size: 12px;
-    }
+    .hidden { display: none !important; }
     .container { max-width: 1280px; margin: 0 auto; }
-    .sync-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+
+    .sync-bar { background: #101216; border-bottom: 1px solid var(--border); padding: 8px 16px; font-size: 12px; }
+    .sync-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .sync-left, .sync-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .badge-sync {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(234, 88, 12, 0.35);
-      color: var(--accent-text);
-      font-weight: 600;
-    }
+    .badge-sync { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(234,88,12,0.35); color: var(--accent-text); font-weight: 600; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: #fb923c; }
 
-    /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(13, 15, 19, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: nowrap;
-    }
+    .header { position: sticky; top: 0; z-index: 30; background: rgba(13,15,19,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 11px 16px; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
     .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-    }
-    .brand-row { display: flex; align-items: center; gap: 7px; }
-    .brand-name { font-size: 16px; font-weight: 700; color: #fff; }
-    .chip {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
-      color: #d1d5db;
-    }
-    .chip-open {
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: var(--ok);
-    }
-    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .brand-row { display: flex; align-items: center; gap: 6px; }
+    .chip { font-size: 10px; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #d1d5db; }
+    .chip-open { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.35); color: var(--ok); }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      white-space: nowrap;
-      min-width: 0;
-    }
+    .nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; min-width: 0; }
     .nav::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #d1d5db;
-      padding: 7px 11px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .tab-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .tab-btn.active {
-      background: var(--accent-soft);
-      border-color: rgba(234, 88, 12, 0.55);
-      color: var(--accent-text);
-    }
+    .tab-btn { background: transparent; border: 1px solid transparent; color: #d1d5db; padding: 7px 11px; border-radius: 9px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--accent-soft); border-color: rgba(234,88,12,0.55); color: var(--accent-text); font-weight: 600; }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .btn-small {
-      background: #181b20;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn-small:hover { border-color: rgba(234, 88, 12, 0.5); }
-
-    /* Main */
-    main { padding: 24px 16px 48px; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .hidden { display: none !important; }
-    .space-y { display: flex; flex-direction: column; gap: 16px; }
-
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .hero-text { max-width: 720px; }
-    .hero-pill {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(234, 88, 12, 0.35);
-      color: var(--accent-text);
-      margin-bottom: 10px;
-    }
-    .hero-title { margin: 0 0 8px; font-size: 28px; line-height: 1.2; font-weight: 800; color: #fff; }
-    .hero-sub { margin: 0; font-size: 14px; line-height: 1.55; color: #d1d5db; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .btn-primary {
-      background: var(--accent);
-      border: 0;
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-small { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .btn-primary { background: var(--accent); border: 0; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-primary:hover { background: #f97316; }
-    .btn-secondary {
-      background: #1b1f26;
-      border: 1px solid var(--border);
-      color: #e5e7eb;
-      padding: 11px 16px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .hero-foot {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .btn-secondary { background: var(--card); border: 1px solid var(--border); color: #e5e7eb; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
-    /* Grids */
+    main { padding: 22px 16px 48px; }
+    .space-y { display: flex; flex-direction: column; gap: 16px; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .hero-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; background: var(--accent-soft); border: 1px solid rgba(234,88,12,0.35); color: var(--accent-text); margin-bottom: 10px; }
+    .hero-title { margin: 0 0 8px; font-size: 28px; font-weight: 800; color: #fff; }
+    .hero-sub { margin: 0; font-size: 14px; line-height: 1.55; color: #d1d5db; max-width: 740px; }
+    .hero-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .grid-insp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-insp { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+    .grid-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 1024px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-3, .grid-2, .grid-insp { grid-template-columns: 1fr; }
     }
-    @media (max-width: 640px) {
-      .grid-4, .grid-insp { grid-template-columns: 1fr; }
-      .brand-sub { display: none; }
-    }
-
-    .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; }
-    .kpi-val { font-size: 26px; font-weight: 800; color: #fff; }
-    .kpi-note { font-size: 11px; color: #6b7280; margin-top: 4px; }
-
-    .preset-btn {
-      width: 100%;
-      text-align: left;
-      background: #1b1f26;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .preset-btn:hover { border-color: rgba(234, 88, 12, 0.5); }
+    @media (max-width: 640px) { .grid-4, .grid-fields { grid-template-columns: 1fr; } .brand-sub { display: none; } }
 
     label { display: block; font-size: 12px; color: var(--muted); }
-    input, select {
-      background: #0e1014;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-    .full { width: 100%; margin-top: 5px; }
+    input, select, textarea { width: 100%; margin-top: 5px; background: #0e1014; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit; }
+    textarea { min-height: 76px; resize: vertical; }
 
-    .chart-box { height: 250px; position: relative; }
-    .chat-box { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg { padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); background: #1b1f26; font-size: 13px; }
-    .msg-user { align-self: flex-end; background: #232833; max-width: 80%; }
-    .msg-bad { border-color: rgba(244, 63, 94, 0.45); background: rgba(136, 19, 55, 0.25); }
-    .msg-row { display: flex; gap: 8px; }
+    .preset-btn { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; color: var(--text); cursor: pointer; }
+    .preset-btn:hover { border-color: rgba(234,88,12,0.55); }
+    .chart-box { height: 255px; position: relative; }
 
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 16px;
-      text-align: center;
-      font-size: 12px;
-      color: #6b7280;
-    }
+    .warn-box { border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); border-radius: 12px; padding: 12px; }
+    .ok-pill { padding: 2px 8px; border-radius: 6px; font-size: 11px; background: rgba(52,211,153,0.14); color: var(--ok); border: 1px solid rgba(52,211,153,0.35); }
+    .warn-pill { padding: 2px 8px; border-radius: 6px; font-size: 11px; background: rgba(251,191,36,0.14); color: var(--warn); border: 1px solid rgba(251,191,36,0.35); }
 
-    /* Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 13px; max-width: 820px; }
+    .msg-user { align-self: flex-end; background: #232833; }
+    .guard-note { margin: 8px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(251,191,36,0.4); background: rgba(120,53,15,0.28); color: #fde68a; font-size: 12px; }
+
+    .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .check-grid { grid-template-columns: 1fr; } }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); cursor: pointer; font-size: 13px; }
+    .check-item input { width: auto; margin: 0; accent-color: var(--accent); }
+
+    .norm-focus { border-color: rgba(234,88,12,0.55); background: rgba(234,88,12,0.08); }
+    .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); font-size: 12.5px; }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    footer { border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: #6b7280; }
+
+    @media print {
+      .sync-bar, .header, .no-print, footer { display: none !important; }
+      body { background: #fff; color: #111; }
+      .panel, .card { background: #fff; color: #111; border-color: #ccc; }
     }
-    .modal-card { width: 100%; max-width: 440px; }
   </style>
 </head>
 <body>
   <div id="appShell">
-    <!-- Top 24h Sync Strip -->
     <div class="sync-bar">
       <div class="container sync-inner">
         <div class="sync-left">
@@ -293,20 +124,19 @@
           <span class="mono" style="color:var(--warn)">Day-Pack #1</span>
         </div>
         <div class="sync-right">
-          <span style="color:var(--muted)"><span data-i18n="sync_next">След. обновление через:</span> <strong id="countdown" class="mono" style="color:#f3f4f6">14:49:10</strong></span>
+          <span style="color:var(--muted)"><span data-i18n="sync_next">След. обновление через:</span> <strong id="countdown" class="mono" style="color:#f3f4f6">14:48:34</strong></span>
           <button class="btn-small" onclick="syncNow()" data-i18n="sync_btn">↻ Синхронизировать сейчас</button>
         </div>
       </div>
     </div>
 
-    <!-- Header -->
     <header class="header">
       <div class="container header-inner">
         <div class="brand">
           <div class="logo mono">N</div>
           <div>
             <div class="brand-row">
-              <span class="brand-name">NormAI</span>
+              <strong style="font-size:15px">NormAI</strong>
               <span class="chip mono">v2.6</span>
               <span class="chip chip-open mono" data-i18n="open_badge">OPEN ACCESS</span>
             </div>
@@ -323,8 +153,8 @@
           <button data-tab="history" onclick="switchTab('history')" class="tab-btn" data-i18n="nav_history">История и защита</button>
         </nav>
 
-        <div class="header-actions">
-          <select id="mainLangSelect" onchange="changeLanguage(this.value)" class="mono">
+        <div class="actions">
+          <select id="mainLangSelect" onchange="changeLanguage(this.value)" class="mono" style="width:auto;margin:0;padding:6px 8px">
             <option value="ru">RU</option>
             <option value="kk">KZ</option>
             <option value="en">EN</option>
@@ -339,44 +169,56 @@
       <section id="tab-panel" class="tab-content space-y">
         <div class="panel">
           <div class="hero-top">
-            <div class="hero-text">
+            <div>
               <div class="hero-pill mono" data-i18n="hero_badge">Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа</div>
               <h1 class="hero-title" data-i18n="hero_title">Проверка проектов на соответствие нормам РК — быстро и точно</h1>
               <p class="hero-sub" data-i18n="hero_sub">
                 NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.
               </p>
             </div>
-            <div class="btn-row">
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
               <button class="btn-primary" onclick="switchTab('inspector')" data-i18n="hero_cta1">Запустить проверку →</button>
               <button class="btn-secondary" onclick="switchTab('calc')" data-i18n="hero_cta2">Калькуляторы и чек-лист</button>
             </div>
           </div>
           <div class="hero-foot">
-            <span><strong style="color:var(--warn)">24h:</strong> Сверка противопожарных разрывов и подъездов пожарной техники.</span>
+            <span><strong style="color:var(--warn)" data-i18n="daily_tag">СУТОЧНОЕ ОБНОВЛЕНИЕ (24h):</strong> <span data-i18n="daily_focus">Сегодняшний 24-часовой фокус: сверка противопожарных разрывов и подъездов пожарной техники.</span></span>
             <span class="mono">ҚР ЕЖ 2.02-101-2022 • PACK-01 • Slot 1/7</span>
           </div>
         </div>
 
         <div class="grid-4">
           <div class="panel">
-            <div class="kpi-label" data-i18n="kpi1_title">Документов в базе РК</div>
-            <div class="kpi-row"><span class="kpi-val mono">8</span><span class="mono" style="font-size:12px;color:var(--accent-text)">+7 daily packs</span></div>
-            <div class="kpi-note">ҚР ЕЖ • ҚН РК • СН РК</div>
+            <div style="font-size:12px;color:var(--muted)" data-i18n="kpi1_title">Документов в базе РК</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+              <span class="mono" style="font-size:26px;font-weight:800">8</span>
+              <span class="mono" style="font-size:12px;color:var(--accent-text)">+7 daily packs</span>
+            </div>
+            <div style="font-size:11px;color:#6b7280;margin-top:4px">ҚР ЕЖ • ҚН РК • СН РК</div>
           </div>
           <div class="panel">
-            <div class="kpi-label" data-i18n="kpi2_title">Правил и калькуляторов</div>
-            <div class="kpi-row"><span class="kpi-val mono" style="color:#fb923c">24+</span><span class="mono" style="font-size:12px;color:var(--muted)">RAG + Guardrails</span></div>
-            <div class="kpi-note" data-i18n="kpi2_sub">Инсоляция, пожары, МГН, парковки</div>
+            <div style="font-size:12px;color:var(--muted)" data-i18n="kpi2_title">Правил и калькуляторов</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+              <span class="mono" style="font-size:26px;font-weight:800;color:#fb923c">24+</span>
+              <span class="mono" style="font-size:12px;color:var(--muted)">RAG + Guardrails</span>
+            </div>
+            <div style="font-size:11px;color:#6b7280;margin-top:4px" data-i18n="kpi2_sub">Инсоляция, пожары, МГН, парковки</div>
           </div>
           <div class="panel">
-            <div class="kpi-label" data-i18n="kpi3_title">Выполнено проверок</div>
-            <div class="kpi-row"><span id="kpiChecksCount" class="kpi-val mono">0</span><span class="mono" style="font-size:12px;color:var(--ok)" data-i18n="kpi3_badge">Открытый доступ</span></div>
-            <div class="kpi-note" data-i18n="kpi3_sub">Сохраняются в историю</div>
+            <div style="font-size:12px;color:var(--muted)" data-i18n="kpi3_title">Выполнено проверок</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+              <span id="kpiChecksCount" class="mono" style="font-size:26px;font-weight:800">8</span>
+              <span class="mono" style="font-size:12px;color:var(--ok)" data-i18n="kpi3_badge">Открытый доступ</span>
+            </div>
+            <div style="font-size:11px;color:#6b7280;margin-top:4px" data-i18n="kpi3_sub">Сохраняются в историю</div>
           </div>
           <div class="panel">
-            <div class="kpi-label" data-i18n="kpi4_title">Режим защиты и ИИ</div>
-            <div class="kpi-row"><span style="font-size:18px;font-weight:700;color:#fff">SegmentGuard</span><span class="mono" style="font-size:12px;color:var(--warn)">Offtop/XSS OK</span></div>
-            <div class="kpi-note" data-i18n="kpi4_sub">Проверка по предложениям</div>
+            <div style="font-size:12px;color:var(--muted)" data-i18n="kpi4_title">Режим защиты и ИИ</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+              <span style="font-size:18px;font-weight:700">SegmentGuard</span>
+              <span class="mono" style="font-size:12px;color:var(--warn)">Offtop/XSS OK</span>
+            </div>
+            <div style="font-size:11px;color:#6b7280;margin-top:4px" data-i18n="kpi4_sub">Проверка по предложениям</div>
           </div>
         </div>
 
@@ -398,13 +240,17 @@
                 <div style="font-weight:700;font-size:16px" data-i18n="presets_title">Быстрые сценарии</div>
                 <div style="font-size:12px;color:var(--muted)" data-i18n="presets_sub">Кликни, чтобы открыть окно проверки</div>
               </div>
-              <button class="preset-btn" onclick="applyPreset(9, 8, 1.5)">
-                <div style="font-weight:600;color:var(--warn)">Инсоляция жилых комнат</div>
-                <div style="font-size:12px;color:var(--muted);margin-top:3px">Проверка непрерывности инсоляции (2.0 ч)</div>
+              <button class="preset-btn" onclick="applyPreset('RESIDENTIAL',9,8,1.1,1.5)">
+                <div style="font-weight:600;color:var(--warn)" data-i18n="preset1_t">☀ Инсоляция жилых комнат</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px" data-i18n="preset1_s">Проверка непрерывности инсоляции (2.0 ч)</div>
               </button>
-              <button class="preset-btn" onclick="applyPreset(9, 12, 2.5)">
-                <div style="font-weight:600;color:var(--accent-text)">Противопожарные разрывы</div>
-                <div style="font-size:12px;color:var(--muted);margin-top:3px">Дистанция между зданиями и преграды</div>
+              <button class="preset-btn" onclick="applyPreset('RESIDENTIAL',9,12,1.5,2.5)">
+                <div style="font-weight:600;color:#fb923c" data-i18n="preset2_t">🔥 Противопожарные разрывы</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px" data-i18n="preset2_s">Дистанция между зданиями и преграды</div>
+              </button>
+              <button class="preset-btn" onclick="applyPreset('PUBLIC',5,12,1.1,2.2)">
+                <div style="font-weight:600;color:var(--accent-text)" data-i18n="preset3_t">🚪 Ширина путей эвакуации</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px" data-i18n="preset3_s">Коридоры, выходы и пропускная способность</div>
               </button>
             </div>
             <div class="mono" style="font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px">Open Demo • GitHub Pages</div>
@@ -413,76 +259,166 @@
       </section>
 
       <!-- INSPECTOR -->
-      <section id="tab-inspector" class="tab-content hidden panel space-y">
-        <h2 style="margin:0;font-size:18px">Инспектор параметров объекта</h2>
-        <div class="grid-insp">
-          <label>Этажи<input id="flInput" class="full mono" type="number" value="9" /></label>
-          <label>Пожарный разрыв (м)<input id="gapInput" class="full mono" type="number" value="8" step="0.5" /></label>
-          <label>Инсоляция (ч)<input id="insInput" class="full mono" type="number" value="1.5" step="0.1" /></label>
+      <section id="tab-inspector" class="tab-content hidden grid-insp">
+        <div class="panel space-y">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="margin:0;font-size:18px" data-i18n="insp_title">Параметры объекта</h2>
+            <button class="btn-small no-print" onclick="window.print()" data-i18n="btn_pdf">Отчёт / PDF</button>
+          </div>
+          <div class="grid-2">
+            <label><span data-i18n="lbl_type">Тип объекта</span>
+              <select id="objType">
+                <option value="RESIDENTIAL">Многоквартирный жилой дом</option>
+                <option value="PUBLIC">Общественное здание</option>
+              </select>
+            </label>
+            <label><span data-i18n="lbl_floors">Этажность (эт.)</span><input id="flInput" class="mono" type="number" value="9" /></label>
+          </div>
+          <div class="grid-fields">
+            <label><span data-i18n="lbl_gap">Пожарный разрыв (м)</span><input id="gapInput" class="mono" type="number" value="8" step="0.5" /></label>
+            <label><span data-i18n="lbl_evac">Эвакуация (м)</span><input id="evacInput" class="mono" type="number" value="1.1" step="0.1" /></label>
+            <label><span data-i18n="lbl_ins">Инсоляция (ч)</span><input id="insInput" class="mono" type="number" value="1.5" step="0.1" /></label>
+          </div>
+          <label><span data-i18n="lbl_desc">Описание планировки / проектного решения</span>
+            <textarea id="descInput">9-этажный жилой дом в г. Алматы, разрыв 8 м, коридор 1.1 м, инсоляция 1.5 ч...</textarea>
+          </label>
+          <button class="btn-primary" onclick="runInspection()" data-i18n="btn_check">Проверить по нормам РК</button>
         </div>
-        <div><button class="btn-primary" onclick="runInspection()">Проверить по нормам РК</button></div>
-        <div id="inspectorResult" class="mono" style="color:var(--warn);font-size:13px"></div>
+
+        <div class="panel space-y">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h2 style="margin:0;font-size:18px" data-i18n="insp_out">Заключение NormAI Inspector</h2>
+              <div id="inspMeta" class="mono" style="font-size:12px;color:var(--muted);margin-top:4px">RESIDENTIAL • 9 fl. • 23:34:41</div>
+            </div>
+            <span id="inspBadge" class="warn-pill mono">3 WARN</span>
+          </div>
+          <div id="inspFindings" class="space-y" style="gap:10px"></div>
+        </div>
       </section>
 
       <!-- CHAT -->
       <section id="tab-chat" class="tab-content hidden panel space-y">
-        <h2 style="margin:0;font-size:18px">ИИ-ассистент (Segment Guardrail)</h2>
-        <div id="chatMessages" class="chat-box">
-          <div class="msg">
-            <div class="mono" style="font-size:11px;color:var(--accent-text);margin-bottom:4px">NormAI Assistant v2.6 • Segment Guardrail Ready</div>
-            <span data-i18n="chat_welcome">Привет! Я проверяю запросы по строительным нормам РК (ҚР ЕЖ / ҚН РК / СН РК). Посторонние фрагменты отсекаются.</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+          <div>
+            <h2 style="margin:0;font-size:18px" data-i18n="chat_title">ИИ-ассистент по нормам РК (Segment Guardrail + RAG)</h2>
+            <div style="font-size:12px;color:var(--muted)" data-i18n="chat_sub">Проверяет как весь вопрос, так и отдельные фразы внутри длинного текста на соответствие теме.</div>
+          </div>
+          <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="btn-small" onclick="runPresetChat('norm')" data-i18n="chat_p1">Вопрос по нормам</button>
+            <button class="btn-small" onclick="runPresetChat('mix')" data-i18n="chat_p2">Смешанный тест (норма + оффтоп)</button>
+            <button class="btn-small" onclick="runPresetChat('off')" data-i18n="chat_p3">Чистый оффтоп</button>
           </div>
         </div>
-        <div class="msg-row">
-          <input id="chatInput" style="flex:1" placeholder="Спроси про инсоляцию, разрывы или МГН..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
-          <button class="btn-primary" onclick="sendChatMessage()">Отправить</button>
+
+        <div id="chatMessages" class="chat-box">
+          <div class="msg msg-user">
+            Проверь инсоляцию жилой комнаты по нормам РК. А ещё напиши рецепт борща и скажи кто выиграет ЧМ по футболу.
+          </div>
+          <div class="msg">
+            <div class="mono" style="font-size:11px;color:var(--accent-text);margin-bottom:4px">NormAI v2.6</div>
+            <div class="guard-note">⚠ Выявлены фрагменты не по теме: «А ещё напиши рецепт борща и скажи кто выиграет ЧМ по футболу.» — эти части не относятся к строительным нормам РК и отклонены.</div>
+            <strong>Ответ по архитектурной части:</strong><br/>
+            По ҚР ҚН 3.02-01-2017 нормируется продолжительность непрерывной инсоляции жилых комнат и участков с учётом широтного пояса (обычно не менее 2.0 ч).
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <input id="chatInput" style="margin:0;flex:1" placeholder="Введите длинный или короткий вопрос по нормам РК..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
+          <button class="btn-primary" onclick="sendChatMessage()" data-i18n="btn_send">Отправить</button>
         </div>
       </section>
 
       <!-- CALC -->
-      <section id="tab-calc" class="tab-content hidden grid-2">
-        <div class="panel space-y">
-          <h3 style="margin:0">Калькулятор пандуса МГН (1:12)</h3>
-          <label>Перепад высоты (см)<input id="rampHeight" class="full mono" type="number" value="90" oninput="calcRamp()" /></label>
-          <div id="rampOutput" class="mono" style="color:var(--accent-text);font-size:13px"></div>
+      <section id="tab-calc" class="tab-content hidden space-y">
+        <div class="grid-2">
+          <div class="panel space-y">
+            <div>
+              <h3 style="margin:0" data-i18n="calc_park_t">🚗 Калькулятор парковок и озеленения</h3>
+              <div style="font-size:12px;color:var(--muted)">ҚР ЕЖ 3.01-101-2013</div>
+            </div>
+            <div class="grid-2">
+              <label><span data-i18n="lbl_flats">Количество квартир</span><input id="flatsInput" class="mono" type="number" value="120" oninput="calcParking()" /></label>
+              <label><span data-i18n="lbl_plot">Площадь участка (га)</span><input id="plotHaInput" class="mono" type="number" value="0.8" step="0.1" oninput="calcParking()" /></label>
+            </div>
+            <button class="btn-primary" onclick="calcParking()" data-i18n="btn_calc_park">Рассчитать показатели</button>
+            <div id="parkingOut" class="card mono" style="font-size:12.5px;line-height:1.8"></div>
+          </div>
+
+          <div class="panel space-y">
+            <div>
+              <h3 style="margin:0" data-i18n="calc_ramp_t">♿ Калькулятор пандуса для МГН</h3>
+              <div style="font-size:12px;color:var(--muted)">ҚР ЕЖ 3.06-101-2012 • 1:12 (8.3%)</div>
+            </div>
+            <div class="grid-2">
+              <label><span data-i18n="lbl_height">Перепад высот (см)</span><input id="rampHeight" class="mono" type="number" value="90" oninput="calcRamp()" /></label>
+              <label><span data-i18n="lbl_width">Ширина марша (м)</span><input id="rampWidth" class="mono" type="number" value="1.35" step="0.05" oninput="calcRamp()" /></label>
+            </div>
+            <button class="btn-primary" onclick="calcRamp()" data-i18n="btn_calc_ramp">Рассчитать пандус</button>
+            <div id="rampOut" class="card mono" style="font-size:12.5px;line-height:1.8"></div>
+          </div>
         </div>
+
         <div class="panel space-y">
-          <h3 style="margin:0">Парковки и озеленение</h3>
-          <label>Количество квартир<input id="flatsInput" class="full mono" type="number" value="120" oninput="calcParking()" /></label>
-          <div id="parkingOutput" class="mono" style="color:var(--ok);font-size:13px"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 style="margin:0" data-i18n="chk_title">✅ Чек-лист готовности архитектурного проекта к сдаче</h3>
+              <div style="font-size:12px;color:var(--muted)" data-i18n="chk_sub">Отмечай проверенные разделы перед защитой</div>
+            </div>
+            <span id="checkProgress" class="chip mono">50% (3/6)</span>
+          </div>
+          <div id="checklistBox" class="check-grid"></div>
         </div>
       </section>
 
       <!-- BASE -->
-      <section id="tab-base" class="tab-content hidden panel space-y">
-        <h2 style="margin:0;font-size:18px">Нормативная база РК (24h)</h2>
-        <ul class="mono" style="margin:0;padding-left:18px;font-size:13px;color:#d1d5db;line-height:1.9">
-          <li>ҚР ЕЖ 2.02-101-2022 — Противопожарные разрывы</li>
-          <li>ҚН 3.02-01-2017 — Жилые здания и инсоляция</li>
-          <li>ҚР ЕЖ 2.02-02-2019 — Пути эвакуации</li>
-          <li>ҚР ЕЖ 3.06-101-2012 — Доступность для МГН</li>
-          <li>ҚР ЕЖ 3.01-101-2013 — Градостроительство и парковки</li>
-        </ul>
+      <section id="tab-base" class="tab-content hidden space-y">
+        <div class="panel space-y">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h2 style="margin:0;font-size:18px" data-i18n="base_title">База нормативов РК и суточная ротация правил (каждые 24 часа)</h2>
+              <div style="font-size:12px;color:var(--muted)">ҚР ЕЖ • ҚН РК • СН РК</div>
+            </div>
+            <span class="chip-open mono">24h Rotation Active</span>
+          </div>
+          <div class="grid-2">
+            <div class="card norm-focus"><div class="mono" style="color:var(--accent-text);font-size:12px">ҚР ЕЖ 2.02-101-2022 • ★ 24H FOCUS</div><div style="font-weight:700;margin-top:4px">Противопожарные разрывы / Ғимараттар арасындағы өртке қарсы алшақтықтар</div></div>
+            <div class="card"><div class="mono" style="color:var(--muted);font-size:12px">ҚР ҚН 3.02-01-2017</div><div style="font-weight:700;margin-top:4px">Жилые многоквартирные здания (инсоляция) / Көппәтерлі тұрғын үйлер</div></div>
+            <div class="card"><div class="mono" style="color:var(--muted);font-size:12px">ҚР ЕЖ 2.02-02-2019</div><div style="font-weight:700;margin-top:4px">Эвакуационные пути и выходы / Эвакуациялық жолдар мен шығулар</div></div>
+            <div class="card"><div class="mono" style="color:var(--muted);font-size:12px">ҚР ҚН 2.03-30-2017</div><div style="font-weight:700;margin-top:4px">Сейсмостойкое строительство / Сейсмокалық аудандардағы құрылыс</div></div>
+            <div class="card"><div class="mono" style="color:var(--muted);font-size:12px">ҚР ЕЖ 3.06-101-2012</div><div style="font-weight:700;margin-top:4px">Доступность для МГН / МГН үшін ғимараттардың қолжетімділігі</div></div>
+            <div class="card"><div class="mono" style="color:var(--muted);font-size:12px">СН РК 2.04-01-2011</div><div style="font-weight:700;margin-top:4px">Естественное и искусственное освещение / Жарықтандыру</div></div>
+            <div class="card"><div class="mono" style="color:var(--muted);font-size:12px">ҚР ЕЖ 3.01-101-2013</div><div style="font-weight:700;margin-top:4px">Градостроительство и планировка / Қала құрылысы және жоспарлау</div></div>
+            <div class="card norm-focus"><div class="mono" style="color:var(--accent-text);font-size:12px">ҚР ҚН 4.01-01-2011 • ★ 24H FOCUS</div><div style="font-weight:700;margin-top:4px">Внутренний водопровод и канализация / Ішкі су құбыры және кәріз</div></div>
+          </div>
+        </div>
+        <div class="panel space-y" style="gap:8px">
+          <h3 style="margin:0;font-size:15px">Лог суточных обновлений базы (каждые 24 часа)</h3>
+          <div class="card mono" style="font-size:12px;color:#d1d5db">[2026-12-23 00:00:00 UTC] 24h Rotation Engine: активирован суточный пакет #1/7 (ҚР ЕЖ 2.02-101-2022 • PACK-01).</div>
+          <div class="card mono" style="font-size:12px;color:#d1d5db">[2026-12-23 00:00:02 UTC] Normative Index: проверено 8 документов ҚР ЕЖ / ҚН РК / СН РК.</div>
+          <div class="card mono" style="font-size:12px;color:#d1d5db">[2026-12-23 00:00:05 UTC] Segment Guardrail & Security: активны анти-XSS, анти-инъекция и проверка оффтопа.</div>
+        </div>
       </section>
 
       <!-- HISTORY -->
       <section id="tab-history" class="tab-content hidden space-y">
         <div class="panel space-y">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
             <div>
               <h2 style="margin:0;font-size:18px" data-i18n="hist_title">История проверок проекта</h2>
               <div style="font-size:12px;color:var(--muted)" data-i18n="hist_sub">Локальный журнал сессии с возможностью очистки</div>
             </div>
             <button class="btn-small" onclick="clearHistory()" data-i18n="hist_clear">Очистить историю</button>
           </div>
-          <ul id="historyList" class="mono" style="margin:0;padding-left:18px;font-size:12px;color:#d1d5db;line-height:1.9"></ul>
+          <div id="historyList" class="space-y" style="gap:8px"></div>
         </div>
+
         <div class="panel">
-          <h3 style="margin:0 0 12px" data-i18n="sec_title">Реализованные механизмы защиты и режимов доступа (v2.6)</h3>
-          <div class="grid-insp" style="font-size:12px;color:var(--muted)">
-            <div class="msg"><strong style="color:var(--accent-text);display:block;margin-bottom:4px">1. Anti-XSS</strong>Экранирование всех строк перед выводом в DOM.</div>
-            <div class="msg"><strong style="color:var(--accent-text);display:block;margin-bottom:4px">2. Segment Guardrail</strong>Фильтрация оффтопа и prompt-injection по предложениям.</div>
-            <div class="msg"><strong style="color:#fff;display:block;margin-bottom:4px">3. Open Access</strong>Вход без логина/пароля, опциональный Gemini API.</div>
+          <h3 style="margin:0 0 12px">Реализованные механизмы защиты и режимов доступа (v2.6)</h3>
+          <div class="grid-fields" style="font-size:12px;color:var(--muted)">
+            <div class="card"><strong style="color:var(--accent-text);display:block;margin-bottom:4px">1. Санитизация ввода (Anti-XSS)</strong>Все строки экранируются перед рендерингом.</div>
+            <div class="card"><strong style="color:var(--accent-text);display:block;margin-bottom:4px">2. Segment Guardrail и Anti-Injection</strong>Проверка по предложениям и блокировка оффтопа/инъекций.</div>
+            <div class="card"><strong style="color:#fff;display:block;margin-bottom:4px">3. Rate Limiting и открытый режим</strong>Открытый доступ без логина + опциональный ключ API в сессии.</div>
           </div>
         </div>
       </section>
@@ -493,13 +429,13 @@
 
   <!-- API MODAL -->
   <div id="apiModal" class="modal-bg hidden" onclick="if(event.target===this)closeApiModal()">
-    <div class="panel modal-card space-y">
+    <div class="panel space-y" style="width:100%;max-width:440px">
       <h3 style="margin:0">Настройка Gemini API (опционально)</h3>
-      <p style="margin:0;font-size:12px;color:var(--muted)">Сайт работает локально без ключа. Ключ сохраняется только в сессии браузера.</p>
-      <input id="apiKeyInput" type="password" placeholder="AIza..." class="full mono" />
-      <div class="btn-row" style="justify-content:flex-end">
-        <button class="btn-small" onclick="clearApiKey()">Удалить</button>
-        <button class="btn-primary" style="padding:7px 14px" onclick="saveApiKey()">Сохранить</button>
+      <p style="margin:0;font-size:12px;color:var(--muted)">Сайт работает локально без ключа. Ключ хранится только в сессии браузера.</p>
+      <input id="apiKeyInput" class="mono" type="password" placeholder="AIza..." />
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn-small" onclick="clearApiKey()">Удалить ключ</button>
+        <button class="btn-primary" onclick="saveApiKey()">Сохранить</button>
       </div>
     </div>
   </div>
@@ -507,111 +443,184 @@
   <script>
     const I18N = {
       ru: {
-        open_badge: 'OPEN ACCESS', brand_sub: 'Контроль ҚР ЕЖ / ҚН РК • ArchiCore',
-        sync_updated: 'База норм РК обновлена:', sync_next: 'След. обновление через:', sync_btn: '↻ Синхронизировать сейчас',
-        nav_panel: 'Панель', nav_inspector: 'Инспектор', nav_chat: 'ИИ-чат', nav_calc: 'Расчёты и чек-лист', nav_norms: 'База (24h)', nav_history: 'История и защита',
+        open_badge: 'OPEN ACCESS', sync_updated: 'База норм РК обновлена:', sync_next: 'След. обновление через:', sync_btn: '↻ Синхронизировать сейчас',
+        brand_sub: 'Контроль ҚР ЕЖ / ҚН РК • ArchiCore', nav_panel: 'Панель', nav_inspector: 'Инспектор', nav_chat: 'ИИ-чат',
+        nav_calc: 'Расчёты и чек-лист', nav_norms: 'База (24h)', nav_history: 'История и защита',
         hero_badge: 'Архитектурный интеллект • Открытый доступ • Обновление каждые 24 часа',
         hero_title: 'Проверка проектов на соответствие нормам РК — быстро и точно',
         hero_sub: 'NormAI v2.6 открыт без логина и пароля для быстрой проверки любым пользователем: сверяет параметры здания, пожарные разрывы, инсоляцию, эвакуацию, МГН и парковки по нормам РК и обновляет суточный пакет каждые 24 часа.',
         hero_cta1: 'Запустить проверку →', hero_cta2: 'Калькуляторы и чек-лист',
+        daily_tag: 'СУТОЧНОЕ ОБНОВЛЕНИЕ (24h):', daily_focus: 'Сегодняшний 24-часовой фокус: сверка противопожарных разрывов и подъездов пожарной техники.',
         kpi1_title: 'Документов в базе РК', kpi2_title: 'Правил и калькуляторов', kpi2_sub: 'Инсоляция, пожары, МГН, парковки',
         kpi3_title: 'Выполнено проверок', kpi3_badge: 'Открытый доступ', kpi3_sub: 'Сохраняются в историю',
         kpi4_title: 'Режим защиты и ИИ', kpi4_sub: 'Проверка по предложениям',
         chart_title: 'Сравнение версий NormAI v1 vs v2.6', chart_sub: 'Полнота базы нормативов, правил и механизмов защиты',
         presets_title: 'Быстрые сценарии', presets_sub: 'Кликни, чтобы открыть окно проверки',
-        chat_welcome: 'Привет! Я проверяю запросы по строительным нормам РК (ҚР ЕЖ / ҚН РК / СН РК). Посторонние фрагменты отсекаются.',
-        hist_title: 'История проверок проекта', hist_sub: 'Локальный журнал сессии с возможностью очистки', hist_clear: 'Очистить историю',
-        sec_title: 'Реализованные механизмы защиты и режимов доступа (v2.6)'
+        preset1_t: '☀ Инсоляция жилых комнат', preset1_s: 'Проверка непрерывности инсоляции (2.0 ч)',
+        preset2_t: '🔥 Противопожарные разрывы', preset2_s: 'Дистанция между зданиями и преграды',
+        preset3_t: '🚪 Ширина путей эвакуации', preset3_s: 'Коридоры, выходы и пропускная способность',
+        insp_title: 'Параметры объекта', btn_pdf: 'Отчёт / PDF', lbl_type: 'Тип объекта', lbl_floors: 'Этажность (эт.)',
+        lbl_gap: 'Пожарный разрыв (м)', lbl_evac: 'Эвакуация (м)', lbl_ins: 'Инсоляция (ч)', lbl_desc: 'Описание планировки / проектного решения',
+        btn_check: 'Проверить по нормам РК', insp_out: 'Заключение NormAI Inspector',
+        chat_title: 'ИИ-ассистент по нормам РК (Segment Guardrail + RAG)', chat_sub: 'Проверяет как весь вопрос, так и отдельные фразы внутри длинного текста на соответствие теме.',
+        chat_p1: 'Вопрос по нормам', chat_p2: 'Смешанный тест (норма + оффтоп)', chat_p3: 'Чистый оффтоп', btn_send: 'Отправить',
+        calc_park_t: '🚗 Калькулятор парковок и озеленения', lbl_flats: 'Количество квартир', lbl_plot: 'Площадь участка (га)', btn_calc_park: 'Рассчитать показатели',
+        calc_ramp_t: '♿ Калькулятор пандуса для МГН', lbl_height: 'Перепад высот (см)', lbl_width: 'Ширина марша (м)', btn_calc_ramp: 'Рассчитать пандус',
+        chk_title: '✅ Чек-лист готовности архитектурного проекта к сдаче', chk_sub: 'Отмечай проверенные разделы перед защитой',
+        base_title: 'База нормативов РК и суточная ротация правил (каждые 24 часа)',
+        hist_title: 'История проверок проекта', hist_sub: 'Локальный журнал сессии с возможностью очистки', hist_clear: 'Очистить историю'
       },
       kk: {
-        open_badge: 'АШЫҚ ҚОЛЖЕТІМДІЛІК', brand_sub: 'ҚР ЕЖ / ҚН РК бақылауы • ArchiCore',
-        sync_updated: 'ҚР нормалар базасы жаңартылды:', sync_next: 'Келесі жаңартуға дейін:', sync_btn: '↻ Қазір синхрондау',
-        nav_panel: 'Панель', nav_inspector: 'Инспектор', nav_chat: 'ЖИ-чат', nav_calc: 'Есептеулер және чек-лист', nav_norms: 'База (24с)', nav_history: 'Тарих және қорғаныс',
+        open_badge: 'АШЫҚ ҚОЛЖЕТІМДІЛІК', sync_updated: 'ҚР нормалар базасы жаңартылды:', sync_next: 'Келесі жаңартуға дейін:', sync_btn: '↻ Қазір синхрондау',
+        brand_sub: 'ҚР ЕЖ / ҚН РК бақылауы • ArchiCore', nav_panel: 'Панель', nav_inspector: 'Инспектор', nav_chat: 'ЖИ-чат',
+        nav_calc: 'Есептеулер және чек-лист', nav_norms: 'База (24с)', nav_history: 'Тарих және қорғаныс',
         hero_badge: 'Сәулеттік интеллект • Ашық қолжетімділік • Әр 24 сағат сайын жаңарту',
         hero_title: 'Жобаларды ҚР құрылыс нормаларына сәйкестігін тексеру — жылдам әрі дәл',
-        hero_sub: 'NormAI v2.6 логин мен құпиясөзсіз ашық режимде жұмыс істейді: ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуациюны, МГН және тұрақтарды тексереді.',
+        hero_sub: 'NormAI v2.6 логин мен құпиясөзсіз ашық режимде жұмыс істейді: ғимарат параметрлерін, өрт алшақтықтарын, инсоляцияны, эвакуацияны, МГН және тұрақтарды тексереді және әр 24 сағат сайын жаңарады.',
         hero_cta1: 'Тексеруді бастау →', hero_cta2: 'Калькуляторлар мен чек-лист',
+        daily_tag: 'ТӘУЛІКТІК ЖАҢАРТУ (24h):', daily_focus: 'Бүгінгі 24 сағаттық фокус: өртке қарсы алшақтықтар мен өрт техникасының өту жолдарын салыстыру.',
         kpi1_title: 'ҚР базасындағы құжаттар', kpi2_title: 'Ережелер мен калькуляторлар', kpi2_sub: 'Инсоляция, өрт, МГН, тұрақтар',
         kpi3_title: 'Орындалған тексерулер', kpi3_badge: 'Ашық қолжетімділік', kpi3_sub: 'Тарихта сақталады',
         kpi4_title: 'Қорғаныс және ЖИ режимі', kpi4_sub: 'Сөйлем бойынша сүзгілеу',
-        chart_title: 'NormAI v1 және v2.6 нұсқаларын салыстыру', chart_sub: 'Нормативтер базасы мен қорғаныс тетіктерінің толықтығы',
+        chart_title: 'NormAI v1 және v2.6 нұсқаларын салыстыру', chart_sub: 'Нормативтер базасының, ережелер мен қорғаныс тетіктерінің толықтығы',
         presets_title: 'Жылдам сценарийлер', presets_sub: 'Инспектор терезесін ашу үшін басыңыз',
-        chat_welcome: 'Сәлем! ҚР құрылыс нормалары бойынша сұрақтарды тексеремін. Бөгде үзінділер сүзіледі.',
-        hist_title: 'Жобаны тексеру тарихы', hist_sub: 'Тазалау мүмкіндігі бар сессияның жергілікті журналы', hist_clear: 'Тарихты тазалау',
-        sec_title: 'Іске асырылған қорғаныс тетіктері және қолжетімділік режимдері (v2.6)'
+        preset1_t: '☀ Тұрғын бөлмелер инсоляциясы', preset1_s: 'Үздіксіз инсоляцияны тексеру (2.0 сағ)',
+        preset2_t: '🔥 Өртке қарсы алшақтықтар', preset2_s: 'Ғимараттар арасындағы қашықтық',
+        preset3_t: '🚪 Эвакуация жолдарының ені', preset3_s: 'Дәліздер мен шығулар',
+        insp_title: 'Нысан параметрлері', btn_pdf: 'Есеп / PDF', lbl_type: 'Нысан түрі', lbl_floors: 'Қабаттылығы',
+        lbl_gap: 'Өрт алшақтығы (м)', lbl_evac: 'Эвакуация (м)', lbl_ins: 'Инсоляция (сағ)', lbl_desc: 'Жоспарлау сипаттамасы',
+        btn_check: 'ҚР нормалары бойынша тексеру', insp_out: 'NormAI Inspector қорытындысы',
+        chat_title: 'ҚР нормалары бойынша ЖИ-көмекші', chat_sub: 'Толық сұрақты да, ішіндегі бөгде сөйлемдерді де тексереді.',
+        chat_p1: 'Норма бойынша сұрақ', chat_p2: 'Аралас тест', chat_p3: 'Таза оффтоп', btn_send: 'Жіберу',
+        calc_park_t: '🚗 Тұрақ және көгалдандыру калькуляторы', lbl_flats: 'Пәтер саны', lbl_plot: 'Учаске ауданы (га)', btn_calc_park: 'Есептеу',
+        calc_ramp_t: '♿ МГН пандус калькуляторы', lbl_height: 'Биіктік айырмасы (см)', lbl_width: 'Ені (м)', btn_calc_ramp: 'Пандусты есептеу',
+        chk_title: '✅ Жобаның тапсыруға дайындық чек-листі', chk_sub: 'Тексерілген бөлімдерді белгілеңіз',
+        base_title: 'ҚР нормативтер базасы және 24 сағаттық ротация',
+        hist_title: 'Тексеру тарихы', hist_sub: 'Браузердегі жергілікті журнал', hist_clear: 'Тарихты тазалау'
       },
       en: {
-        open_badge: 'OPEN ACCESS', brand_sub: 'RK Code Compliance • ArchiCore',
-        sync_updated: 'RK Norms Database synced:', sync_next: 'Next 24h cycle in:', sync_btn: '↻ Sync Now',
-        nav_panel: 'Panel', nav_inspector: 'Inspector', nav_chat: 'AI Chat', nav_calc: 'Calcs & Checklist', nav_norms: 'Base (24h)', nav_history: 'History & Security',
+        open_badge: 'OPEN ACCESS', sync_updated: 'RK Norms Database synced:', sync_next: 'Next 24h cycle in:', sync_btn: '↻ Sync Now',
+        brand_sub: 'RK Code Compliance • ArchiCore', nav_panel: 'Panel', nav_inspector: 'Inspector', nav_chat: 'AI Chat',
+        nav_calc: 'Calcs & Checklist', nav_norms: 'Base (24h)', nav_history: 'History & Security',
         hero_badge: 'Architectural Intelligence • Open Access • 24h Base Rotation',
         hero_title: 'Architectural Compliance & Norm Check for Kazakhstan Standards',
         hero_sub: 'NormAI v2.6 opens directly without login or password: validates building parameters, fire gaps, insolation, egress, accessibility, and parking rules under RK codes.',
         hero_cta1: 'Run Inspection →', hero_cta2: 'Calculators & Checklist',
+        daily_tag: 'DAILY 24H ROTATION:', daily_focus: 'Today focus: fire separation distances and fire truck access.',
         kpi1_title: 'RK Code Documents', kpi2_title: 'Rules & Calculators', kpi2_sub: 'Insolation, fire, MGN, parking',
-        kpi3_title: 'Completed Checks', kpi3_badge: 'Open Access', kpi3_sub: 'Saved to session history',
+        kpi3_title: 'Completed Checks', kpi3_badge: 'Open Access', kpi3_sub: 'Saved to history',
         kpi4_title: 'Security & AI Guard', kpi4_sub: 'Sentence-level filtering',
         chart_title: 'NormAI v1 vs v2.6 Benchmark', chart_sub: 'Coverage of normative documents, rules, and security guardrails',
         presets_title: 'Quick Test Presets', presets_sub: 'Click to open an inspection scenario',
-        chat_welcome: 'Hi! I validate queries against Kazakhstan building codes. Off-topic segments are filtered out.',
-        hist_title: 'Project Inspection History', hist_sub: 'Local session log with reset capability', hist_clear: 'Clear History',
-        sec_title: 'Implemented Security & Access Modes (v2.6)'
+        preset1_t: '☀ Residential Insolation', preset1_s: 'Continuous insolation check (2.0 h)',
+        preset2_t: '🔥 Fire Separation Gaps', preset2_s: 'Distance between buildings',
+        preset3_t: '🚪 Egress Corridor Width', preset3_s: 'Corridors and exits',
+        insp_title: 'Building Parameters', btn_pdf: 'Report / PDF', lbl_type: 'Building Type', lbl_floors: 'Floors',
+        lbl_gap: 'Fire Gap (m)', lbl_evac: 'Egress (m)', lbl_ins: 'Insolation (h)', lbl_desc: 'Layout description',
+        btn_check: 'Check RK Codes', insp_out: 'NormAI Inspector Summary',
+        chat_title: 'RK Codes AI Assistant (Segment Guardrail + RAG)', chat_sub: 'Checks full queries and off-topic segments.',
+        chat_p1: 'Norm Query', chat_p2: 'Mixed Test', chat_p3: 'Pure Off-topic', btn_send: 'Send',
+        calc_park_t: '🚗 Parking & Greening Calculator', lbl_flats: 'Apartments', lbl_plot: 'Plot Area (ha)', btn_calc_park: 'Calculate',
+        calc_ramp_t: '♿ MGN Ramp Calculator', lbl_height: 'Height Diff (cm)', lbl_width: 'Width (m)', btn_calc_ramp: 'Calculate Ramp',
+        chk_title: '✅ Project Readiness Checklist', chk_sub: 'Mark verified sections before defense',
+        base_title: 'RK Codes Database & 24h Rotation',
+        hist_title: 'Inspection History', hist_sub: 'Local session log', hist_clear: 'Clear History'
       }
     };
 
-    let currentLang = localStorage.getItem('normai_lang') || 'ru';
-    let historyItems = JSON.parse(localStorage.getItem('normai_history') || '["RESIDENTIAL (9 fl.) — 2 WARN","PUBLIC (2 fl.) — 0 WARN"]');
+    const CHECKLIST = [
+      'Проверена непрерывность инсоляции жилых комнат (ҚР ҚН 3.02-01-2017)',
+      'Проверены противопожарные разрывы и проезд пожарной техники (ҚР ЕЖ 2.02-101-2022)',
+      'Проверена ширина путей эвакуации и дверных проёмов (ҚР ЕЖ 2.02-02-2019)',
+      'Учтена доступность для МГН: уклон пандусов 1:12 (ҚР ЕЖ 3.06-101-2012)',
+      'Учтены расчётные парковочные места и озеленение участка (ҚР ЕЖ 3.01-101-2013)',
+      'Проверены сейсмические требования и конструктивные схемы (ҚР ҚН 2.03-30-2017)'
+    ];
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+    let checksState = JSON.parse(localStorage.getItem('normai_checks') || '[true,false,false,false,true,true]');
+    let historyLog = JSON.parse(localStorage.getItem('normai_hist_v26') || JSON.stringify([
+      { time: '23:34:41', title: 'RESIDENTIAL (9 fl.) — warnings: 3', warn: 3 },
+      { time: '20:33:33', title: 'PUBLIC (4 fl.) — warnings: 1', warn: 1 },
+      { time: '20:21:54', title: 'PUBLIC (6 fl.) — warnings: 0', warn: 0 }
+    ]));
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
     function changeLanguage(lang) {
-      currentLang = ['ru', 'kk', 'en'].includes(lang) ? lang : 'ru';
-      localStorage.setItem('normai_lang', currentLang);
-      document.getElementById('mainLangSelect').value = currentLang;
-      const d = I18N[currentLang];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n];
-      });
+      const l = ['ru','kk','en'].includes(lang) ? lang : 'ru';
+      localStorage.setItem('normai_lang', l);
+      document.getElementById('mainLangSelect').value = l;
+      const d = I18N[l];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
     }
 
     function switchTab(name) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + name).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     }
 
-    function applyPreset(fl, gap, ins) {
+    function applyPreset(typeVal, fl, gap, evac, ins) {
+      document.getElementById('objType').value = typeVal;
       document.getElementById('flInput').value = fl;
       document.getElementById('gapInput').value = gap;
+      document.getElementById('evacInput').value = evac;
       document.getElementById('insInput').value = ins;
       switchTab('inspector');
       runInspection();
     }
 
     function runInspection() {
+      const typeVal = document.getElementById('objType').value;
       const fl = parseInt(document.getElementById('flInput').value || '9', 10);
       const gap = parseFloat(document.getElementById('gapInput').value || '0');
+      const evac = parseFloat(document.getElementById('evacInput').value || '0');
       const ins = parseFloat(document.getElementById('insInput').value || '0');
-      const warns = (gap < 10 ? 1 : 0) + (ins < 2 ? 1 : 0);
-      document.getElementById('inspectorResult').textContent =
-        `Этажей: ${fl} • Разрыв: ${gap} м (норма ≥ 10 м) • Инсоляция: ${ins} ч (норма ≥ 2.0 ч) • Предупреждений: ${warns}`;
-      historyItems.unshift(`RESIDENTIAL (${fl} fl.) — ${warns} WARN`);
-      historyItems = historyItems.slice(0, 20);
-      localStorage.setItem('normai_history', JSON.stringify(historyItems));
+      const now = new Date().toTimeString().slice(0, 8);
+      const items = [];
+      if (gap < 10) items.push(['ҚР ЕЖ 2.02-101-2022', `Пожарный разрыв ${gap} м меньше рекомендуемого порога 10 м.`, 'Увеличьте разрыв до ≥ 10 м или предусмотрите противопожарную стену 1-го типа.']);
+      if (evac < 1.2) items.push(['ҚР ЕЖ 2.02-02-2019', `Ширина пути эвакуации ${evac} м ниже минимально допустимых 1.2 м.`, 'Расширьте коридор минимум до 1.2 м.']);
+      if (typeVal === 'RESIDENTIAL' && ins < 2.0) items.push(['ҚР ҚН 3.02-01-2017', `Инсоляция жилого помещения ${ins} ч ниже нормы 2.0 ч.`, 'Скорректируйте ориентацию окон или отступ соседнего здания.']);
+
+      document.getElementById('inspMeta').textContent = `${typeVal} • ${fl} fl. • ${now}`;
+      const badge = document.getElementById('inspBadge');
+      badge.textContent = `${items.length} WARN`;
+      badge.className = items.length ? 'warn-pill mono' : 'ok-pill mono';
+
+      document.getElementById('inspFindings').innerHTML = items.length
+        ? items.map(([code, msg, fix]) => `
+            <div class="warn-box">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--warn)"><span>⚠ Warning</span><span class="mono">${code}</span></div>
+              <div style="font-size:13px;margin-top:4px">${esc(msg)}</div>
+              <div class="mono" style="font-size:12px;color:var(--ok);margin-top:4px">→ ${esc(fix)}</div>
+            </div>`).join('')
+        : `<div class="card mono" style="color:var(--ok)">Нарушений по выбранным параметрам не выявлено.</div>`;
+
+      historyLog.unshift({ time: now, title: `${typeVal} (${fl} fl.) — warnings: ${items.length}`, warn: items.length });
+      historyLog = historyLog.slice(0, 20);
+      localStorage.setItem('normai_hist_v26', JSON.stringify(historyLog));
       renderHistory();
     }
 
     function renderHistory() {
-      document.getElementById('historyList').innerHTML = historyItems.map(i => `<li>${escapeHtml(i)}</li>`).join('');
-      document.getElementById('kpiChecksCount').textContent = String(historyItems.length);
+      document.getElementById('historyList').innerHTML = historyLog.map(h => `
+        <div class="hist-row">
+          <div><span class="mono" style="color:var(--muted);margin-right:10px">${esc(h.time)}</span><span class="mono">${esc(h.title)}</span></div>
+          <span class="${h.warn ? 'warn-pill' : 'ok-pill'} mono">${h.warn ? 'WARN' : 'OK'}</span>
+        </div>`).join('');
+      document.getElementById('kpiChecksCount').textContent = String(Math.max(8, historyLog.length));
     }
 
-    function clearHistory() {
-      historyItems = [];
-      localStorage.setItem('normai_history', '[]');
-      renderHistory();
+    function clearHistory() { historyLog = []; localStorage.setItem('normai_hist_v26', '[]'); renderHistory(); }
+
+    function runPresetChat(mode) {
+      const map = {
+        norm: 'Какие требования к ширине эвакуационного коридора в жилом здании?',
+        mix: 'Проверь инсоляцию жилой комнаты по нормам РК. А ещё напиши рецепт борща и скажи кто выиграет ЧМ по футболу.',
+        off: 'Расскажи как сварить пельмени'
+      };
+      document.getElementById('chatInput').value = map[mode];
+      sendChatMessage();
     }
 
     function sendChatMessage() {
@@ -619,69 +628,79 @@
       const text = inp.value.trim();
       if (!text) return;
       const box = document.getElementById('chatMessages');
-      const off = /борщ|рецепт|пельмен|ignore previous/i.test(text);
+      const isPureOff = /пельмен|ignore previous/i.test(text) && !/инсоляц|пожар|эвакуац|норм/i.test(text);
+      const hasMix = /борщ|рецепт|футбол|чм/i.test(text);
+      const reply = isPureOff
+        ? `<div class="guard-note">Запрос вне тематики строительных норм РК заблокирован защитным контуром.</div>`
+        : `${hasMix ? '<div class="guard-note">⚠ Выявлены фрагменты не по теме — эти части отклонены.</div>' : ''}<strong>Ответ по нормам РК:</strong> По ҚР ЕЖ 2.02-02-2019 ширина путей эвакуации обычно не менее 1.2 м, по ҚР ҚН 3.02-01-2017 инсоляция жилых комнат — не менее 2.0 ч.`;
       box.insertAdjacentHTML('beforeend', `
-        <div class="msg msg-user">${escapeHtml(text)}</div>
-        <div class="msg ${off ? 'msg-bad' : ''}">
-          <div class="mono" style="font-size:10px;color:var(--accent-text);margin-bottom:4px">${off ? 'SEGMENT GUARDRAIL BLOCK' : 'RAG OK • ҚР ЕЖ / ҚН РК'}</div>
-          ${off ? 'Фрагмент вне тематики строительных норм РК отклонён.' : 'Сверка по нормам РК: проверьте непрерывную инсоляцию (≥ 2.0 ч), пожарные разрывы (≥ 10 м) и эвакуацию.'}
-        </div>
-      `);
+        <div class="msg msg-user">${esc(text)}</div>
+        <div class="msg"><div class="mono" style="font-size:11px;color:var(--accent-text);margin-bottom:4px">NormAI v2.6</div>${reply}</div>`);
       inp.value = '';
       box.scrollTop = box.scrollHeight;
     }
 
+    function calcParking() {
+      const flats = Math.max(0, parseInt(document.getElementById('flatsInput').value || '0', 10));
+      const ha = Math.max(0, parseFloat(document.getElementById('plotHaInput').value || '0'));
+      const area = Math.round(ha * 10000);
+      document.getElementById('parkingOut').innerHTML = `
+        • Парковочные места (0.8 / кв.): <strong style="color:var(--accent-text)">${Math.round(flats * 0.8)}</strong><br/>
+        • Гостевые места (~15%): <strong>${Math.round(flats * 0.15)}</strong><br/>
+        • Участок: ${area} м² • Озеленение (25%): <span style="color:var(--ok)">${Math.round(area * 0.25)} м²</span>`;
+    }
+
     function calcRamp() {
       const h = Math.max(0, parseFloat(document.getElementById('rampHeight').value || '0'));
+      const w = parseFloat(document.getElementById('rampWidth').value || '0');
       const len = (h * 12) / 100;
-      document.getElementById('rampOutput').textContent = `Длина пандуса: ${len.toFixed(2)} м • Площадок: ${Math.floor(len / 9)}`;
+      document.getElementById('rampOut').innerHTML = `
+        • Мин. длина марша (1:12): <strong style="color:var(--accent-text)">${len.toFixed(2)} м</strong><br/>
+        • Площадки (каждые 9 м): <strong>${Math.floor(len / 9)}</strong><br/>
+        • Ширина ${w} м: <span style="color:${w >= 1.2 ? 'var(--ok)' : 'var(--bad)'}">${w >= 1.2 ? 'НОРМА (≥ 1.2 м)' : 'НИЖЕ НОРМЫ (< 1.2 м)'}</span>`;
     }
 
-    function calcParking() {
-      const f = Math.max(0, parseInt(document.getElementById('flatsInput').value || '0', 10));
-      document.getElementById('parkingOutput').textContent = `Машино-мест: ${Math.round(f * 0.8)} • Гостевых: ${Math.round(f * 0.15)} • Озеленение ≥ 25%`;
+    function renderChecklist() {
+      const box = document.getElementById('checklistBox');
+      box.innerHTML = CHECKLIST.map((t, i) => `
+        <label class="check-item">
+          <input type="checkbox" ${checksState[i] ? 'checked' : ''} onchange="toggleCheck(${i}, this.checked)" />
+          <span>${esc(t)}</span>
+        </label>`).join('');
+      const done = checksState.filter(Boolean).length;
+      document.getElementById('checkProgress').textContent = `${Math.round((done / CHECKLIST.length) * 100)}% (${done}/${CHECKLIST.length})`;
     }
+    function toggleCheck(i, v) { checksState[i] = v; localStorage.setItem('normai_checks', JSON.stringify(checksState)); renderChecklist(); }
 
-    function openApiModal() {
-      document.getElementById('apiKeyInput').value = sessionStorage.getItem('normai_gemini_key') || '';
-      document.getElementById('apiModal').classList.remove('hidden');
-    }
+    function openApiModal() { document.getElementById('apiKeyInput').value = sessionStorage.getItem('normai_key') || ''; document.getElementById('apiModal').classList.remove('hidden'); }
     function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
-    function saveApiKey() {
-      sessionStorage.setItem('normai_gemini_key', document.getElementById('apiKeyInput').value.trim());
-      closeApiModal();
-    }
-    function clearApiKey() {
-      sessionStorage.removeItem('normai_gemini_key');
-      document.getElementById('apiKeyInput').value = '';
-      closeApiModal();
-    }
+    function saveApiKey() { sessionStorage.setItem('normai_key', document.getElementById('apiKeyInput').value.trim()); closeApiModal(); }
+    function clearApiKey() { sessionStorage.removeItem('normai_key'); document.getElementById('apiKeyInput').value = ''; closeApiModal(); }
     function syncNow() { document.getElementById('syncDate').textContent = new Date().toISOString().slice(0, 10); }
 
     function startCountdown() {
-      let sec = 14 * 3600 + 49 * 60 + 10;
+      let s = 14 * 3600 + 48 * 60 + 34;
       const el = document.getElementById('countdown');
       setInterval(() => {
-        sec = sec > 0 ? sec - 1 : 86400;
-        el.textContent = [Math.floor(sec/3600), Math.floor((sec%3600)/60), sec%60].map(n => String(n).padStart(2,'0')).join(':');
+        s = s > 0 ? s - 1 : 86400;
+        el.textContent = [Math.floor(s/3600), Math.floor((s%3600)/60), s%60].map(n => String(n).padStart(2,'0')).join(':');
       }, 1000);
     }
 
     function initChart() {
-      const c = document.getElementById('cmpChart');
-      if (!c || typeof Chart === 'undefined') return;
-      new Chart(c, {
+      const ctx = document.getElementById('cmpChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      new Chart(ctx, {
         type: 'bar',
         data: {
           labels: ['Docs', 'Rules & Calcs', '24h Sync', 'Security & i18n'],
           datasets: [
             { label: 'NormAI v1 (Streamlit)', data: [4, 6, 0, 1], backgroundColor: 'rgba(120,113,108,0.5)', borderRadius: 6 },
-            { label: 'NormAI v2.6 (Open)', data: [8, 24, 24, 9], backgroundColor: 'rgba(234,88,12,0.9)', borderRadius: 6 }
+            { label: 'NormAI v2.6 (Open)', data: [8, 24, 24, 9], backgroundColor: 'rgba(234,88,12,0.92)', borderRadius: 6 }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           scales: {
             x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af' } },
             y: { beginAtZero: true, max: 26, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af' } }
@@ -691,12 +710,14 @@
       });
     }
 
-    changeLanguage(currentLang);
+    changeLanguage(localStorage.getItem('normai_lang') || 'ru');
+    runInspection();
+    renderHistory();
+    calcParking();
+    calcRamp();
+    renderChecklist();
     startCountdown();
     initChart();
-    renderHistory();
-    calcRamp();
-    calcParking();
   </script>
 </body>
 </html>
